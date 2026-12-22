@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { cn } from "@/lib/utils";
-import { X } from "lucide-react";
 
 const TOAST_LIMIT = 5;
 const TOAST_REMOVE_DELAY = 4000;
@@ -144,7 +143,18 @@ function Toast({ toast, onDismiss, variantClass }: ToastProps) {
           className="rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-accent-foreground"
           aria-label="Dismiss"
         >
-          <X size="12" />
+          <svg
+            className="h-4 w-4"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
         </button>
       </div>
     </div>

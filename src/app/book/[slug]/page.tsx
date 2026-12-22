@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useToast } from "@/components/ui/toast";
 
 interface BookingFormData {
   clientName: string;
@@ -23,12 +24,11 @@ export default function BookingPage({
   });
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
-  const [error, setError] = useState("");
+  const { toast } = useToast();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    setError("");
 
     try {
       const res = await fetch("/api/book", {
@@ -49,8 +49,18 @@ export default function BookingPage({
       if (!res.ok) throw new Error(data.error?.message || "Request failed");
 
       setSuccess(true);
+      toast({
+        title: "Booking confirmed!",
+        description:
+          "A confirmation email has been sent to " + formData.clientEmail,
+        variant: "success",
+      });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Request failed");
+      toast({
+        title: "Booking failed",
+        description: err instanceof Error ? err.message : "Request failed",
+        variant: "destructive",
+      });
     } finally {
       setLoading(false);
     }
@@ -69,9 +79,20 @@ export default function BookingPage({
           <p className="text-muted-foreground mt-2">
             A confirmation email has been sent to {formData.clientEmail}.
           </p>
-          <Button asChild onClick={() => window.location.reload()}>
-            Book another
-          </Button>
+          <div className="mt-6 flex items-center justify-center gap-3">
+            <Button
+              asChild
+              onClick={() => {
+                setSuccess(false);
+                setFormData({ clientName: "", clientEmail: "", startsAt: "" });
+              }}
+            >
+              Book another
+            </Button>
+            <Button variant="outline" asChild>
+              <a href="/dashboard">Go to dashboard</a>
+            </Button>
+          </div>
         </div>
       </div>
     );
@@ -90,7 +111,7 @@ export default function BookingPage({
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-5">
             <div className="space-y-2">
               <Label htmlFor="clientName">Your name</Label>
               <Input
@@ -103,7 +124,6 @@ export default function BookingPage({
                 required
               />
             </div>
-
             <div className="space-y-2">
               <Label htmlFor="clientEmail">Your email</Label>
               <Input
@@ -117,7 +137,6 @@ export default function BookingPage({
                 required
               />
             </div>
-
             <div className="space-y-2">
               <Label htmlFor="startsAt">Date and time</Label>
               <Input
@@ -125,11 +144,14 @@ export default function BookingPage({
                 type="datetime-local"
                 value={formData.startsAt}
                 onChange={(e) =>
-                  setFormData({ ...formData, startsAt: e.target.value })}
+                  setFormData({ ...formData, startsAt: e.target.value })
+                }
                 required
               />
+              <p className="text-xs text-muted-foreground">
+                Appointments are 30 minutes by default.
+              </p>
             </div>
-
             <Button
               type="submit"
               className="w-full"
@@ -142,10 +164,6 @@ export default function BookingPage({
             >
               {loading ? "Booking…" : "Book appointment"}
             </Button>
-
-            {error && (
-              <p className="text-sm text-destructive">{error}</p>
-            )}
           </form>
         </div>
       </div>
