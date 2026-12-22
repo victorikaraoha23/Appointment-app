@@ -50,7 +50,7 @@ describe("POST /api/auth/register", () => {
 
   it("returns 409 when user already exists", async () => {
     mockJson.mockResolvedValue({ email: "test@test.com", password: "password123" });
-    mockQueryBuilder.where.mockResolvedValue([{ email: "test@test.com" }]);
+    (mockQueryBuilder.where as any).mockResolvedValue([{ email: "test@test.com" }]);
     mockDb.insert.mockResolvedValue([{ id: "u_1" }]);
     const req = mockRequest() as any;
     req.headers = new Headers({ authorization: "Bearer test-token" });
@@ -60,7 +60,7 @@ describe("POST /api/auth/register", () => {
 
   it("returns user token when registration successful", async () => {
     mockJson.mockResolvedValue({ email: "new@test.com", password: "password123" });
-    mockQueryBuilder.where.mockResolvedValue([]);
+    (mockQueryBuilder.where as any).mockResolvedValue([]);
     mockDb.insert.mockResolvedValue([{ id: "u_1", email: "new@test.com" }]);
     const req = mockRequest() as any;
     req.headers = new Headers({ authorization: "Bearer test-token" });
