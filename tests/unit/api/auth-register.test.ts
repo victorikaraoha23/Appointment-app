@@ -1,8 +1,13 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 
+const mockQueryBuilder = {
+  from: vi.fn(() => mockQueryBuilder),
+  where: vi.fn(() => mockQueryBuilder),
+};
+
 const mockDb = vi.hoisted(() => ({
-  select: vi.fn(),
-  insert: vi.fn(),
+  select: vi.fn(() => mockQueryBuilder),
+  insert: vi.fn(() => mockQueryBuilder),
 }));
 
 vi.mock("@/lib/db", () => ({
@@ -12,16 +17,21 @@ vi.mock("@/lib/db", () => ({
 }));
 
 const mockVerifyToken = vi.hoisted(() => vi.fn());
+const mockValidateBootEnv = vi.fn();
 vi.mock("@/lib/auth/token", () => ({
   verifyToken: mockVerifyToken,
+  validateBootEnv: mockValidateBootEnv,
 }));
 
 import { POST } from "@/app/api/auth/register/route";
 
 beforeEach(() => {
+  mockQueryBuilder.from.mockReset();
+  mockQueryBuilder.where.mockReset();
   mockDb.select.mockReset();
   mockDb.insert.mockReset();
   mockVerifyToken.mockReset();
+  mockValidateBootEnv.mockReset();
 });
 
 const mockJson = vi.fn();
@@ -40,7 +50,7 @@ describe("POST /api/auth/register", () => {
 
   it("returns 409 when user already exists", async () => {
     mockJson.mockResolvedValue({ email: "test@test.com", password: "password123" });
-    mockDb.select.mockResolvedValue([{ email: "test@test.com" }]);
+    mockQueryBuilder.where.mockResolvedValue([{ email: "test@test.com" }]);
     mockDb.insert.mockResolvedValue([{ id: "u_1" }]);
     const req = mockRequest() as any;
     req.headers = new Headers({ authorization: "Bearer test-token" });
@@ -50,7 +60,7 @@ describe("POST /api/auth/register", () => {
 
   it("returns user token when registration successful", async () => {
     mockJson.mockResolvedValue({ email: "new@test.com", password: "password123" });
-    mockDb.select.mockResolvedValue([]);
+    mockQueryBuilder.where.mockResolvedValue([]);
     mockDb.insert.mockResolvedValue([{ id: "u_1", email: "new@test.com" }]);
     const req = mockRequest() as any;
     req.headers = new Headers({ authorization: "Bearer test-token" });

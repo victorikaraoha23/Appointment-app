@@ -1,7 +1,12 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 
+const mockQueryBuilder = {
+  from: vi.fn(() => mockQueryBuilder),
+  where: vi.fn(() => mockQueryBuilder),
+};
+
 const mockDb = vi.hoisted(() => ({
-  select: vi.fn(),
+  select: vi.fn(() => mockQueryBuilder),
 }));
 
 vi.mock("@/lib/db", () => ({
@@ -10,15 +15,20 @@ vi.mock("@/lib/db", () => ({
 }));
 
 const mockVerifyToken = vi.hoisted(() => vi.fn());
+const mockValidateBootEnv = vi.fn();
 vi.mock("@/lib/auth/token", () => ({
   verifyToken: mockVerifyToken,
+  validateBootEnv: mockValidateBootEnv,
 }));
 
 import { POST } from "@/app/api/auth/login/route";
 
 beforeEach(() => {
+  mockQueryBuilder.from.mockReset();
+  mockQueryBuilder.where.mockReset();
   mockDb.select.mockReset();
   mockVerifyToken.mockReset();
+  mockValidateBootEnv.mockReset();
 });
 
 const mockJson = vi.fn();
@@ -36,7 +46,7 @@ describe("POST /api/auth/login", () => {
   });
 
   it("returns 401 when user not found", async () => {
-    mockDb.select.mockResolvedValue([]);
+    mockQueryBuilder.where.mockResolvedValue([]);
     const req = mockRequest() as any;
     req.headers = new Headers({ authorization: "Bearer test-token" });
     const res = await POST(req);
@@ -44,7 +54,8 @@ describe("POST /api/auth/login", () => {
   });
 
   it("returns user token when credentials valid", async () => {
-    mockDb.select.mockResolvedValue([{ id: "u_1", email: "test@test.com", passwordHash: "hash", workspaceId: "w_1" }]);
+    mockJson.mockResolvedValue({ email: "test@test.com", password: "password123" });
+    mockQueryBuilder.where.mockResolvedValue([{ id: "u_1", email: "test@test.com", passwordHash: "hash", workspaceId: "w_1" }]);
     const req = mockRequest() as any;
     req.headers = new Headers({ authorization: "Bearer test-token" });
     const res = await POST(req);
