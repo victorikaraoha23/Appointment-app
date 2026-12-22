@@ -47,9 +47,5 @@
   },
   "engines": {
     "node": ">=22.11.0"
-  },
-  "overrides": {
-    "pg-protocol": "^1.16.2",
-    "domutils": "^3.2.2"
   }
 }
