@@ -4,31 +4,15 @@ import { useState } from "react";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { cn } from "@/lib/utils";
 
 export default function AvailabilityPage() {
-  const [availability, setAvailability] = useState([
+  const [availability] = useState([
     { day: "Monday", start: "09:00", end: "17:00", active: true },
     { day: "Tuesday", start: "09:00", end: "17:00", active: true },
     { day: "Wednesday", start: "09:00", end: "17:00", active: true },
     { day: "Thursday", start: "09:00", end: "17:00", active: true },
     { day: "Friday", start: "09:00", end: "15:00", active: true },
   ]);
-  const [loading, setLoading] = useState(false);
-  const [newAvailability, setNewAvailability] = useState({
-    dayOfWeek: "",
-    startTime: "",
-    endTime: "",
-  });
-
-  const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-
-  const handleAdd = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    await new Promise((r) => setTimeout(r, 800));
-    setLoading(false);
-  };
 
   return (
     <DashboardShell title="Availability">

@@ -3,7 +3,7 @@ export const runtime = "nodejs";
 import { NextResponse } from "next/server";
 import { verifyToken } from "@/lib/auth/token";
 import { getDb, appointment } from "@/lib/db";
-import { eq, desc } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { validateBootEnv as validateAuthEnv } from "@/lib/auth/token";
 import { validateBootEnv as validateDbEnv } from "@/lib/db";
 

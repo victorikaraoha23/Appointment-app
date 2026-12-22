@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
 export default function BookingsPage() {
-  const [bookings, setBookings] = useState([
+  const [bookings] = useState([
     {
       id: "1",
       clientName: "Sarah Chen",
