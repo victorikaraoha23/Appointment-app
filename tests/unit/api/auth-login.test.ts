@@ -2,13 +2,15 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 
 let mockSelectResult: any[] = [];
 
+const mockSelectBuilder = {
+  from: () => mockSelectBuilder,
+  where: () => mockSelectBuilder,
+  limit: () => mockSelectBuilder,
+  then: (resolve: (val: any[]) => void) => resolve(mockSelectResult),
+};
+
 const mockDb = vi.hoisted(() => ({
-  select: vi.fn(() => ({
-    from: () => ({
-      where: () => Promise.resolve(mockSelectResult),
-      limit: () => Promise.resolve(mockSelectResult),
-    }),
-  })),
+  select: vi.fn(() => mockSelectBuilder),
 }));
 
 vi.mock("@/lib/db", () => ({

@@ -3,18 +3,22 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 let mockSelectResult: any[] = [];
 let mockInsertResult: any[] = [];
 
+const mockSelectBuilder = {
+  from: () => mockSelectBuilder,
+  where: () => mockSelectBuilder,
+  limit: () => mockSelectBuilder,
+  then: (resolve: (val: any[]) => void) => resolve(mockSelectResult),
+};
+
+const mockInsertBuilder = {
+  values: () => mockInsertBuilder,
+  returning: () => mockInsertBuilder,
+  then: (resolve: (val: any[]) => void) => resolve(mockInsertResult),
+};
+
 const mockDb = vi.hoisted(() => ({
-  select: vi.fn(() => ({
-    from: () => ({
-      where: () => Promise.resolve(mockSelectResult),
-      limit: () => Promise.resolve(mockSelectResult),
-    }),
-  })),
-  insert: vi.fn(() => ({
-    values: () => ({
-      returning: () => Promise.resolve(mockInsertResult),
-    }),
-  })),
+  select: vi.fn(() => mockSelectBuilder),
+  insert: vi.fn(() => mockInsertBuilder),
 }));
 
 vi.mock("@/lib/db", () => ({
