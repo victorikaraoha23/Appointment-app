@@ -17,6 +17,7 @@ vi.mock("@/lib/db", () => ({
   getDb: vi.fn(() => mockDb),
   user: {},
   workspace: {},
+  validateBootEnv: mockValidateBootEnv,
 }));
 
 const mockVerifyToken = vi.hoisted(() => vi.fn());

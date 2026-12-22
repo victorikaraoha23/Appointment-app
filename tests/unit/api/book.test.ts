@@ -3,6 +3,7 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 const mockQueryBuilder = {
   from: vi.fn(() => mockQueryBuilder),
   where: vi.fn(() => mockQueryBuilder),
+  values: vi.fn(() => mockQueryBuilder),
   returning: vi.fn(() => mockQueryBuilder),
 };
 
@@ -15,13 +16,18 @@ vi.mock("@/lib/db", () => ({
   getDb: vi.fn(() => mockDb),
   appointment: {},
   workspace: {},
+  validateBootEnv: mockValidateBootEnv,
 }));
+
+const mockVerifyToken = vi.hoisted(() => vi.fn());
+const mockValidateBootEnv = vi.hoisted(() => vi.fn());
 
 import { POST } from "@/app/api/book/route";
 
 beforeEach(() => {
   mockQueryBuilder.from.mockReset();
   mockQueryBuilder.where.mockReset();
+  mockQueryBuilder.values.mockReset();
   mockQueryBuilder.returning.mockReset();
   mockDb.select.mockReset();
   mockDb.insert.mockReset();
