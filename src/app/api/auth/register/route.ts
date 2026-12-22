@@ -5,6 +5,7 @@ import { hashPassword } from "@/lib/auth/password";
 import { signToken } from "@/lib/auth/token";
 import { getDb, user, workspace } from "@/lib/db";
 import { eq } from "drizzle-orm";
+import { registerSchema } from "@/lib/validation";
 import { validateBootEnv as validateAuthEnv } from "@/lib/auth/token";
 import { validateBootEnv as validateDbEnv } from "@/lib/db";
 
@@ -13,14 +14,22 @@ validateDbEnv();
 
 export async function POST(req: Request): Promise<Response> {
   try {
-    const { email, password } = await req.json();
+    const body = await req.json();
 
-    if (!email || !password) {
+    const validated = registerSchema.safeParse(body);
+    if (!validated.success) {
       return NextResponse.json(
-        { error: { code: "VALIDATION_ERROR", message: "Email and password are required" } },
+        {
+          error: {
+            code: "VALIDATION_ERROR",
+            message: validated.error.errors[0].message,
+          },
+        },
         { status: 400 }
       );
     }
+
+    const { email, password } = validated.data;
 
     const db = getDb();
     const existing = await db
@@ -56,6 +65,7 @@ export async function POST(req: Request): Promise<Response> {
       workspaceId: newWorkspace.id,
     });
   } catch (err) {
+    console.error("Registration error:", err);
     return NextResponse.json(
       { error: { code: "INTERNAL_ERROR", message: "Something went wrong" } },
       { status: 500 }

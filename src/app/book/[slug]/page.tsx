@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { DashboardShell } from "@/components/dashboard-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -70,8 +71,9 @@ export default function BookingPage({
           </Button>
         </div>
       </div>
-    );
-  }
+    </div>
+  );
+}
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-background text-foreground px-4">

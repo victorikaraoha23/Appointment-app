@@ -1,23 +1,34 @@
 export const runtime = "nodejs";
 
 import { NextResponse } from "next/server";
-import { getDb, appointment, availability } from "@/lib/db";
+import { getDb, appointment, workspace } from "@/lib/db";
 import { eq, and, gte, lt } from "drizzle-orm";
+import { bookingSchema } from "@/lib/validation";
+import { sendBookingConfirmation } from "@/lib/email";
 
 export async function POST(req: Request): Promise<Response> {
   try {
-    const { workspaceId, clientName, clientEmail, startsAt, endsAt } =
-      await req.json();
+    const body = await req.json();
 
-    if (!workspaceId || !clientName || !clientEmail || !startsAt || !endsAt) {
+    const validated = bookingSchema.safeParse(body);
+    if (!validated.success) {
       return NextResponse.json(
-        { error: { code: "VALIDATION_ERROR", message: "All fields are required" } },
+        {
+          error: {
+            code: "VALIDATION_ERROR",
+            message: validated.error.errors[0].message,
+          },
+        },
         { status: 400 }
       );
     }
 
+    const { workspaceId, clientName, clientEmail, startsAt, endsAt } =
+      validated.data;
+
     const db = getDb();
 
+    // Check for overlap
     const existing = await db
       .select()
       .from(appointment)
@@ -47,8 +58,35 @@ export async function POST(req: Request): Promise<Response> {
       })
       .returning();
 
+    // Send confirmation email (non-blocking)
+    try {
+      const ws = await db
+        .select()
+        .from(workspace)
+        .where(eq(workspace.id, workspaceId))
+        .limit(1);
+
+      if (ws.length > 0) {
+        await sendBookingConfirmation({
+          clientEmail,
+          clientName,
+          businessName: ws[0].name,
+          appointmentTime: startsAt,
+          duration: Math.round(
+            (new Date(endsAt).getTime() - new Date(startsAt).getTime()) /
+              (1000 * 60)
+          ),
+          bookingId: booking.id,
+        });
+      }
+    } catch (emailErr) {
+      console.error("Email send error:", emailErr);
+      // Don't fail the booking if email fails
+    }
+
     return NextResponse.json({ booking });
   } catch (err) {
+    console.error("Create booking error:", err);
     return NextResponse.json(
       { error: { code: "INTERNAL_ERROR", message: "Something went wrong" } },
       { status: 500 }

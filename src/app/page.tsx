@@ -36,12 +36,12 @@ export default function LandingPage() {
           <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary mb-4">
             Simple Scheduling
           </div>
-          <h1 className="text-4xl md:text-6xl font-bold tracking-tight mb-6 text-foreground">
+          <h1 className="text-5xl md:text-7xl font-bold tracking-tight mb-6 text-foreground">
             Appointment booking made simple
           </h1>
           <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto">
-            Set your availability, share your booking link, and let clients
-            book appointments automatically. Confirmations sent by email.
+            Set your availability, share your booking link, and let clients book
+            appointments automatically. Confirmations sent by email.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button size="lg" className="w-full sm:w-auto">
@@ -63,26 +63,51 @@ export default function LandingPage() {
             </p>
           </div>
           <div className="grid md:grid-cols-3 gap-6">
-            <div className="rounded-xl border border-input bg-card p-6 hover:border-primary/50 transition-colors">
-              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary mb-4">
+            <div className="rounded-xl border border-input bg-card p-6 hover:border-primary/50 transition-colors group">
+              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary mb-4 group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
                 📅
               </div>
               <h3 className="text-lg font-semibold mb-2 text-foreground">Availability</h3>
-              <p className="text-sm text-muted-foreground">Set your working hours once. Clients see only your open slots.</p>
+              <p className="text-sm text-muted-foreground">
+                Set your working hours once. Clients see only your open slots.
+              </p>
             </div>
-            <div className="rounded-xl border border-input bg-card p-6 hover:border-primary/50 transition-colors">
-              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary mb-4">
+            <div className="rounded-xl border border-input bg-card p-6 hover:border-primary/50 transition-colors group">
+              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary mb-4 group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
                 📧
               </div>
               <h3 className="text-lg font-semibold mb-2 text-foreground">Email confirmations</h3>
-              <p className="text-sm text-muted-foreground">Automatic confirmation emails sent to clients on every booking.</p>
+              <p className="text-sm text-muted-foreground">
+                Automatic confirmation emails sent to clients on every booking.
+              </p>
             </div>
-            <div className="rounded-xl border border-input bg-card p-6 hover:border-primary/50 transition-colors">
-              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary mb-4">
+            <div className="rounded-xl border border-input bg-card p-6 hover:border-primary/50 transition-colors group">
+              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary mb-4 group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
                 💳
               </div>
               <h3 className="text-lg font-semibold mb-2 text-foreground">Simple pricing</h3>
-              <p className="text-sm text-muted-foreground">$19/month per business. No hidden fees.</p>
+              <p className="text-sm text-muted-foreground">
+                $19/month per business. No hidden fees.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="px-6 py-24">
+        <div className="max-w-7xl mx-auto">
+          <div className="bg-card rounded-xl border border-input p-8 md:p-12">
+            <div className="flex flex-col md:flex-row items-center gap-8">
+              <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center text-primary mb-4 md:mb-0">
+                🚀
+              </div>
+              <div>
+                <h3 className="text-2xl font-bold text-foreground mb-2">Ready to get started?</h3>
+                <p className="text-muted-foreground mb-6">Create your free account and start accepting bookings today.</p>
+                <Button size="lg" className="w-full md:w-auto">
+                  Create free account
+                </Button>
+              </div>
             </div>
           </div>
         </div>
