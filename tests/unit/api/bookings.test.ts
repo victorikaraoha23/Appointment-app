@@ -51,9 +51,9 @@ describe("GET /api/bookings", () => {
 
   it("returns bookings list", async () => {
     (mockVerifyToken as any).mockResolvedValue({ userId: "u_1", workspaceId: "w_1" });
-    (mockQueryBuilder.orderBy as any).mockResolvedValueOnce([
+    (mockQueryBuilder.orderBy as any).mockImplementationOnce(() => Promise.resolve([
       { id: "b_1", workspaceId: "w_1", clientName: "John Doe", clientEmail: "john@example.com", startsAt: new Date(), endsAt: new Date(), status: "confirmed" },
-    ]);
+    ]));
     const req = mockRequest() as any;
     const res = await GET(req);
     expect(res.status).toBe(200);

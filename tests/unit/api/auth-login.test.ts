@@ -56,7 +56,7 @@ describe("POST /api/auth/login", () => {
 
   it("returns 401 when user not found", async () => {
     mockJson.mockResolvedValue({ email: "test@test.com", password: "password123" });
-    (mockQueryBuilder.where as any).mockResolvedValueOnce([]);
+    (mockQueryBuilder.where as any).mockImplementationOnce(() => Promise.resolve([]));
     const req = mockRequest() as any;
     req.headers = new Headers({ authorization: "Bearer test-token" });
     const res = await POST(req);
@@ -65,7 +65,7 @@ describe("POST /api/auth/login", () => {
 
   it("returns user token when credentials valid", async () => {
     mockJson.mockResolvedValue({ email: "test@test.com", password: "password123" });
-    (mockQueryBuilder.where as any).mockResolvedValueOnce([{ id: "u_1", email: "test@test.com", passwordHash: "hash", workspaceId: "w_1" }]);
+    (mockQueryBuilder.where as any).mockImplementationOnce(() => Promise.resolve([{ id: "u_1", email: "test@test.com", passwordHash: "hash", workspaceId: "w_1" }]));
     const req = mockRequest() as any;
     req.headers = new Headers({ authorization: "Bearer test-token" });
     const res = await POST(req);
