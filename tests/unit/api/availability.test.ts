@@ -6,6 +6,7 @@ const mockQueryBuilder = {
   orderBy: vi.fn(() => mockQueryBuilder),
   limit: vi.fn(() => mockQueryBuilder),
   returning: vi.fn(() => mockQueryBuilder),
+  values: vi.fn(() => mockQueryBuilder),
 };
 
 const mockDb = vi.hoisted(() => ({
@@ -56,7 +57,7 @@ describe("GET /api/availability", () => {
 
   it("returns availability list", async () => {
     (mockVerifyToken as any).mockResolvedValue({ userId: "u_1", workspaceId: "w_1" });
-    (mockQueryBuilder.where as any).mockResolvedValue([
+    (mockQueryBuilder.orderBy as any).mockResolvedValue([
       { id: "a_1", workspaceId: "w_1", dayOfWeek: 1, startTime: "09:00", endTime: "17:00", isActive: true },
     ]);
     const req = mockRequest() as any;

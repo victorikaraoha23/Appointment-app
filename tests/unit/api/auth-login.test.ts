@@ -4,6 +4,7 @@ const mockQueryBuilder = {
   from: vi.fn(() => mockQueryBuilder),
   where: vi.fn(() => mockQueryBuilder),
   limit: vi.fn(() => mockQueryBuilder),
+  values: vi.fn(() => mockQueryBuilder),
 };
 
 const mockDb = vi.hoisted(() => ({
@@ -41,14 +42,15 @@ const mockRequest = vi.fn(() => ({
 }));
 
 describe("POST /api/auth/login", () => {
-  it("returns 401 when no credentials", async () => {
+  it("returns 400 when no credentials", async () => {
     const req = mockRequest() as any;
     req.headers = new Headers({});
     const res = await POST(req);
-    expect(res.status).toBe(401);
+    expect(res.status).toBe(400);
   });
 
   it("returns 401 when user not found", async () => {
+    mockJson.mockResolvedValue({ email: "test@test.com", password: "password123" });
     (mockQueryBuilder.where as any).mockResolvedValue([]);
     const req = mockRequest() as any;
     req.headers = new Headers({ authorization: "Bearer test-token" });
