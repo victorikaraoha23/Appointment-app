@@ -64,7 +64,7 @@ export default function PricingPage() {
     setCheckoutError(null);
 
     try {
-      const res = await fetch("/api/flutterwave/checkout", {
+      const res = await fetch("/api/paddle/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ plan }),

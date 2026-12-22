@@ -12,13 +12,11 @@ import { pricingSchema } from "@/lib/validation";
 validateAuthEnv();
 validateDbEnv();
 
-const getFlutterwaveSecretKey = () => {
-  const key = process.env.FLUTTERWAVE_SECRET_KEY;
-  if (!key) {
-    throw new Error("FLUTTERWAVE_SECRET_KEY is not set");
-  }
-  return key;
-};
+const PADDLE_API_KEY = process.env.PADDLE_API_KEY;
+
+if (!PADDLE_API_KEY) {
+  throw new Error("PADDLE_API_KEY is not set");
+}
 
 export async function POST(req: Request): Promise<Response> {
   try {
@@ -86,45 +84,43 @@ export async function POST(req: Request): Promise<Response> {
       );
     }
 
-    const txRef = `appointly-${plan}-${ws.id}-${Date.now()}`;
-
-    const flutterwaveRes = await fetch("https://api.flutterwave.com/v3/payments", {
+    // Create Paddle checkout
+    const checkoutRes = await fetch("https://api.paddle.com/v1/checkouts", {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${getFlutterwaveSecretKey()}`,
+        Authorization: `Bearer ${PADDLE_API_KEY}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        tx_ref: txRef,
-        amount: planInfo.amount,
-        currency: "USD",
-        redirect_url: `${process.env.NEXTAUTH_URL || "http://localhost:3000"}/payment/success?plan=${plan}&tx_ref=${txRef}`,
+        items: [
+          {
+            price_id: plan,
+            quantity: 1,
+          },
+        ],
         customer: {
           email: "customer@example.com",
-          name: "Appointly Customer",
         },
-        customizations: {
-          title: planInfo.name,
-          description: `${planInfo.name} subscription`,
-          logo: "",
-        },
-        meta: {
-          workspaceId: ws.id,
+        custom_data: {
+          workspace_id: ws.id,
+          user_id: payload.userId,
           plan,
-          userId: payload.userId,
         },
+        redirect_url: `${process.env.NEXTAUTH_URL || "http://localhost:3000"}/payment/success`,
+        disable_coupon: false,
+        disable_promotion: false,
       }),
     });
 
-    const flutterwaveData = await flutterwaveRes.json();
+    const checkoutData = await checkoutRes.json();
 
-    if (!flutterwaveRes.ok) {
-      console.error("Flutterwave API error:", flutterwaveData);
+    if (!checkoutRes.ok) {
+      console.error("Paddle API error:", checkoutData);
       return NextResponse.json(
         {
           error: {
             code: "PAYMENT_INIT_ERROR",
-            message: flutterwaveData.message || "Failed to initialize payment",
+            message: checkoutData.error?.message || "Failed to initialize payment",
           },
         },
         { status: 500 }
@@ -134,8 +130,7 @@ export async function POST(req: Request): Promise<Response> {
     return NextResponse.json({
       plan,
       paymentRequired: true,
-      paymentLink: flutterwaveData.data.link,
-      txRef,
+      paymentLink: checkoutData.checkout.url,
     });
   } catch (err) {
     console.error("Checkout error:", err);
