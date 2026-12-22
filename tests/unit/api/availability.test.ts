@@ -17,7 +17,7 @@ const mockDb = vi.hoisted(() => ({
 vi.mock("@/lib/db", () => ({
   getDb: vi.fn(() => mockDb),
   availability: {},
-  validateBootEnv: mockValidateBootEnv,
+  validateBootEnv: vi.fn(),
 }));
 
 const mockVerifyToken = vi.hoisted(() => vi.fn());
@@ -35,8 +35,11 @@ beforeEach(() => {
   mockQueryBuilder.orderBy.mockReset();
   mockQueryBuilder.limit.mockReset();
   mockQueryBuilder.returning.mockReset();
+  mockQueryBuilder.values.mockReset();
   mockDb.select.mockReset();
   mockDb.insert.mockReset();
+  mockDb.select.mockReturnValue(mockQueryBuilder);
+  mockDb.insert.mockReturnValue(mockQueryBuilder);
   mockVerifyToken.mockReset();
   mockValidateBootEnv.mockReset();
 });
