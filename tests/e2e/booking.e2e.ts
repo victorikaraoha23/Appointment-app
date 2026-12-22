@@ -4,7 +4,6 @@ test.use({ storageState: { cookies: [], origins: [] } });
 
 test.describe("Booking flow", () => {
   test("book an appointment via public page", async ({ page }) => {
-    const workspaceId = "test-workspace-id";
     const email = `e2e-${Date.now()}@example.com`;
     const password = "TestPass123!";
 
