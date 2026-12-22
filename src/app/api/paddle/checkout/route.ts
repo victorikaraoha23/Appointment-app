@@ -12,11 +12,13 @@ import { pricingSchema } from "@/lib/validation";
 validateAuthEnv();
 validateDbEnv();
 
-const PADDLE_API_KEY = process.env.PADDLE_API_KEY;
-
-if (!PADDLE_API_KEY) {
-  throw new Error("PADDLE_API_KEY is not set");
-}
+const getPaddleApiKey = () => {
+  const key = process.env.PADDLE_API_KEY;
+  if (!key) {
+    throw new Error("PADDLE_API_KEY is not set");
+  }
+  return key;
+};
 
 export async function POST(req: Request): Promise<Response> {
   try {
@@ -88,7 +90,7 @@ export async function POST(req: Request): Promise<Response> {
     const checkoutRes = await fetch("https://api.paddle.com/v1/checkouts", {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${PADDLE_API_KEY}`,
+        Authorization: `Bearer ${getPaddleApiKey()}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
