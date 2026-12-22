@@ -40,7 +40,7 @@ export function ToastProvider({
   const [state, setState] = React.useState<ToastState>({ toasts: [] });
 
   const toast = React.useCallback(
-    ({ title, description, action, variant = "default" }: Toast) => {
+    ({ title, description, action, variant = "default" }: Omit<Toast, "id">) => {
       const id = genId();
       setState((prev) => {
         const newToasts = [...prev.toasts, { id, title, description, action, variant }];
@@ -71,7 +71,8 @@ export function ToastProvider({
         )}
       >
         {state.toasts.map((toast) => {
-          const variantClass = toastTypes[toast.variant];
+          const variantClass =
+            toastTypes[toast.variant ?? "default"];
           return (
             <Toast
               key={toast.id}

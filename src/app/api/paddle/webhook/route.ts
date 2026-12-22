@@ -9,6 +9,8 @@ if (!PADDLE_VERIFICATION_KEY) {
   throw new Error("PADDLE_VERIFICATION_KEY is not set");
 }
 
+const hmacKey = PADDLE_VERIFICATION_KEY;
+
 export async function POST(req: Request): Promise<Response> {
   try {
     const body = await req.text();
@@ -23,7 +25,7 @@ export async function POST(req: Request): Promise<Response> {
     }
 
     // Paddle signs the raw body. Verify the HMAC signature.
-    const expectedSignature = createHmac("sha256", PADDLE_VERIFICATION_KEY)
+    const expectedSignature = createHmac("sha256", hmacKey)
       .update(body)
       .digest("hex");
 
