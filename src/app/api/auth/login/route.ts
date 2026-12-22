@@ -3,7 +3,7 @@ export const runtime = "nodejs";
 import { NextResponse } from "next/server";
 import { verifyPassword } from "@/lib/auth/password";
 import { signToken } from "@/lib/auth/token";
-import { getDb, user } from "@/lib/db";
+import { getDb, user, workspace } from "@/lib/db";
 import { eq } from "drizzle-orm";
 import { loginSchema } from "@/lib/validation";
 import { validateBootEnv as validateAuthEnv } from "@/lib/auth/token";
@@ -52,15 +52,21 @@ export async function POST(req: Request): Promise<Response> {
       );
     }
 
+    const [ws] = await db
+      .select()
+      .from(workspace)
+      .where(eq(workspace.ownerId, existing.id))
+      .limit(1);
+
     const token = await signToken({
       userId: existing.id,
-      workspaceId: existing.workspaceId,
+      workspaceId: ws.id,
     });
 
     return NextResponse.json({
       user: { id: existing.id, email: existing.email },
       token,
-      workspaceId: existing.workspaceId,
+      workspaceId: ws.id,
     });
   } catch (err) {
     console.error("Login error:", err);

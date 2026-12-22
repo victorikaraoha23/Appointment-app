@@ -51,7 +51,7 @@ export async function POST(req: Request): Promise<Response> {
       .returning()) as any[];
     const [newUser] = (await db
       .insert(user)
-      .values({ email, passwordHash, workspaceId: newWorkspace.id })
+      .values({ email, passwordHash })
       .returning()) as any[];
 
     const token = await signToken({

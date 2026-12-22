@@ -73,7 +73,7 @@ export async function POST(req: Request): Promise<Response> {
     const [newAvailability] = (await db
       .insert(availability)
       .values({
-        workspaceId: payload.workspaceId,
+        workspaceId: payload.workspaceId!,
         dayOfWeek,
         startTime,
         endTime,
