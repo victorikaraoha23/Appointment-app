@@ -71,6 +71,7 @@ describe("GET /api/availability", () => {
 describe("POST /api/availability", () => {
   it("returns 401 when no token", async () => {
     const req = mockRequest() as any;
+    req.headers = new Headers({});
     const res = await POST(req);
     expect(res.status).toBe(401);
   });

@@ -5,6 +5,7 @@ const mockQueryBuilder = {
   where: vi.fn(() => mockQueryBuilder),
   values: vi.fn(() => mockQueryBuilder),
   returning: vi.fn(() => mockQueryBuilder),
+  limit: vi.fn(() => mockQueryBuilder),
 };
 
 const mockDb = vi.hoisted(() => ({
