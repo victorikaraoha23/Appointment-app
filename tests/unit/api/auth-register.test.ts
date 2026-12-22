@@ -3,6 +3,9 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 const mockQueryBuilder = {
   from: vi.fn(() => mockQueryBuilder),
   where: vi.fn(() => mockQueryBuilder),
+  orderBy: vi.fn(() => mockQueryBuilder),
+  limit: vi.fn(() => mockQueryBuilder),
+  returning: vi.fn(() => mockQueryBuilder),
 };
 
 const mockDb = vi.hoisted(() => ({
@@ -17,7 +20,7 @@ vi.mock("@/lib/db", () => ({
 }));
 
 const mockVerifyToken = vi.hoisted(() => vi.fn());
-const mockValidateBootEnv = vi.fn();
+const mockValidateBootEnv = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/auth/token", () => ({
   verifyToken: mockVerifyToken,
   validateBootEnv: mockValidateBootEnv,
@@ -28,6 +31,7 @@ import { POST } from "@/app/api/auth/register/route";
 beforeEach(() => {
   mockQueryBuilder.from.mockReset();
   mockQueryBuilder.where.mockReset();
+  mockQueryBuilder.returning.mockReset();
   mockDb.select.mockReset();
   mockDb.insert.mockReset();
   mockVerifyToken.mockReset();
@@ -51,7 +55,7 @@ describe("POST /api/auth/register", () => {
   it("returns 409 when user already exists", async () => {
     mockJson.mockResolvedValue({ email: "test@test.com", password: "password123" });
     (mockQueryBuilder.where as any).mockResolvedValue([{ email: "test@test.com" }]);
-    (mockDb.insert as any).mockResolvedValue([{ id: "u_1" }]);
+    (mockQueryBuilder.returning as any).mockResolvedValue([{ id: "u_1" }]);
     const req = mockRequest() as any;
     req.headers = new Headers({ authorization: "Bearer test-token" });
     const res = await POST(req);
@@ -61,7 +65,7 @@ describe("POST /api/auth/register", () => {
   it("returns user token when registration successful", async () => {
     mockJson.mockResolvedValue({ email: "new@test.com", password: "password123" });
     (mockQueryBuilder.where as any).mockResolvedValue([]);
-    (mockDb.insert as any).mockResolvedValue([{ id: "u_1", email: "new@test.com" }]);
+    (mockQueryBuilder.returning as any).mockResolvedValue([{ id: "u_1", email: "new@test.com" }]);
     const req = mockRequest() as any;
     req.headers = new Headers({ authorization: "Bearer test-token" });
     const res = await POST(req);

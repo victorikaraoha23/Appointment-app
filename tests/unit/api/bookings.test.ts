@@ -1,8 +1,13 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 
+const mockQueryBuilder = {
+  from: vi.fn(() => mockQueryBuilder),
+  where: vi.fn(() => mockQueryBuilder),
+  orderBy: vi.fn(() => mockQueryBuilder),
+};
+
 const mockDb = vi.hoisted(() => ({
-  select: vi.fn(),
-  insert: vi.fn(),
+  select: vi.fn(() => mockQueryBuilder),
 }));
 
 vi.mock("@/lib/db", () => ({
@@ -11,15 +16,21 @@ vi.mock("@/lib/db", () => ({
 }));
 
 const mockVerifyToken = vi.hoisted(() => vi.fn());
+const mockValidateBootEnv = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/auth/token", () => ({
   verifyToken: mockVerifyToken,
+  validateBootEnv: mockValidateBootEnv,
 }));
 
 import { GET } from "@/app/api/bookings/route";
 
 beforeEach(() => {
+  mockQueryBuilder.from.mockReset();
+  mockQueryBuilder.where.mockReset();
+  mockQueryBuilder.orderBy.mockReset();
   mockDb.select.mockReset();
   mockVerifyToken.mockReset();
+  mockValidateBootEnv.mockReset();
 });
 
 const mockRequest = vi.fn(() => ({
@@ -35,8 +46,8 @@ describe("GET /api/bookings", () => {
   });
 
   it("returns bookings list", async () => {
-    mockVerifyToken.mockResolvedValue({ userId: "u_1", workspaceId: "w_1" });
-    mockDb.select.mockResolvedValue([
+    (mockVerifyToken as any).mockResolvedValue({ userId: "u_1", workspaceId: "w_1" });
+    (mockQueryBuilder.where as any).mockResolvedValue([
       { id: "b_1", workspaceId: "w_1", clientName: "John Doe", clientEmail: "john@example.com", startsAt: new Date(), endsAt: new Date(), status: "confirmed" },
     ]);
     const req = mockRequest() as any;

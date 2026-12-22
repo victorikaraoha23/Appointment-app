@@ -1,8 +1,16 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 
+const mockQueryBuilder = {
+  from: vi.fn(() => mockQueryBuilder),
+  where: vi.fn(() => mockQueryBuilder),
+  orderBy: vi.fn(() => mockQueryBuilder),
+  limit: vi.fn(() => mockQueryBuilder),
+  returning: vi.fn(() => mockQueryBuilder),
+};
+
 const mockDb = vi.hoisted(() => ({
-  select: vi.fn(),
-  insert: vi.fn(),
+  select: vi.fn(() => mockQueryBuilder),
+  insert: vi.fn(() => mockQueryBuilder),
 }));
 
 vi.mock("@/lib/db", () => ({
@@ -11,16 +19,24 @@ vi.mock("@/lib/db", () => ({
 }));
 
 const mockVerifyToken = vi.hoisted(() => vi.fn());
+const mockValidateBootEnv = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/auth/token", () => ({
   verifyToken: mockVerifyToken,
+  validateBootEnv: mockValidateBootEnv,
 }));
 
 import { GET, POST } from "@/app/api/availability/route";
 
 beforeEach(() => {
+  mockQueryBuilder.from.mockReset();
+  mockQueryBuilder.where.mockReset();
+  mockQueryBuilder.orderBy.mockReset();
+  mockQueryBuilder.limit.mockReset();
+  mockQueryBuilder.returning.mockReset();
   mockDb.select.mockReset();
   mockDb.insert.mockReset();
   mockVerifyToken.mockReset();
+  mockValidateBootEnv.mockReset();
 });
 
 const mockJson = vi.fn();
@@ -38,8 +54,8 @@ describe("GET /api/availability", () => {
   });
 
   it("returns availability list", async () => {
-    mockVerifyToken.mockResolvedValue({ userId: "u_1", workspaceId: "w_1" });
-    mockDb.select.mockResolvedValue([
+    (mockVerifyToken as any).mockResolvedValue({ userId: "u_1", workspaceId: "w_1" });
+    (mockQueryBuilder.where as any).mockResolvedValue([
       { id: "a_1", workspaceId: "w_1", dayOfWeek: 1, startTime: "09:00", endTime: "17:00", isActive: true },
     ]);
     const req = mockRequest() as any;
@@ -58,7 +74,7 @@ describe("POST /api/availability", () => {
   });
 
   it("returns 400 when validation fails", async () => {
-    mockVerifyToken.mockResolvedValue({ userId: "u_1", workspaceId: "w_1" });
+    (mockVerifyToken as any).mockResolvedValue({ userId: "u_1", workspaceId: "w_1" });
     mockJson.mockResolvedValue({ dayOfWeek: 1, startTime: "invalid", endTime: "17:00" });
     const req = mockRequest() as any;
     const res = await POST(req);
@@ -66,9 +82,9 @@ describe("POST /api/availability", () => {
   });
 
   it("creates availability", async () => {
-    mockVerifyToken.mockResolvedValue({ userId: "u_1", workspaceId: "w_1" });
+    (mockVerifyToken as any).mockResolvedValue({ userId: "u_1", workspaceId: "w_1" });
     mockJson.mockResolvedValue({ dayOfWeek: 1, startTime: "09:00", endTime: "17:00" });
-    mockDb.insert.mockResolvedValue([{ id: "a_1", workspaceId: "w_1", dayOfWeek: 1, startTime: "09:00", endTime: "17:00", isActive: true }]);
+    (mockQueryBuilder.returning as any).mockResolvedValue([{ id: "a_1", workspaceId: "w_1", dayOfWeek: 1, startTime: "09:00", endTime: "17:00", isActive: true }]);
     const req = mockRequest() as any;
     const res = await POST(req);
     expect(res.status).toBe(200);
