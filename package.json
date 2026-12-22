@@ -49,7 +49,6 @@
     "node": ">=22.11.0"
   },
   "overrides": {
-    "pg-protocol": "^1.17.0",
     "domutils": "^3.2.3"
   }
 }
