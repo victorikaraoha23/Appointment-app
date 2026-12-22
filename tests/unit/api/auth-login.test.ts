@@ -22,6 +22,10 @@ vi.mock("@/lib/db", () => ({
 const mockVerifyToken = vi.hoisted(() => vi.fn());
 const mockValidateBootEnv = vi.hoisted(() => vi.fn());
 const mockSignToken = vi.hoisted(() => vi.fn().mockResolvedValue("mock-token"));
+const mockVerifyPassword = vi.hoisted(() => vi.fn().mockResolvedValue(true));
+vi.mock("@/lib/auth/password", () => ({
+  verifyPassword: mockVerifyPassword,
+}));
 vi.mock("@/lib/auth/token", () => ({
   verifyToken: mockVerifyToken,
   validateBootEnv: mockValidateBootEnv,
@@ -36,6 +40,7 @@ beforeEach(() => {
   mockVerifyToken.mockClear();
   mockValidateBootEnv.mockClear();
   mockSignToken.mockClear();
+  mockVerifyPassword.mockClear();
 });
 
 const mockJson = vi.fn();
