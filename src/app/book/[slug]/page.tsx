@@ -75,82 +75,81 @@ export default function BookingPage({
           </Button>
         </div>
       </div>
+    );
+  }
+
+  return (
+    <div className="flex min-h-screen flex-col items-center justify-center bg-background text-foreground px-4">
+      <div className="w-full max-w-md">
+        <div className="rounded-xl border border-input bg-card p-6">
+          <div className="mb-6">
+            <h1 className="text-2xl font-bold text-foreground">
+              Book an appointment
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              Select your details and confirm your booking.
+            </p>
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="clientName">Your name</Label>
+              <Input
+                id="clientName"
+                placeholder="John Doe"
+                value={formData.clientName}
+                onChange={(e) =>
+                  setFormData({ ...formData, clientName: e.target.value })
+                }
+                required
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="clientEmail">Your email</Label>
+              <Input
+                id="clientEmail"
+                type="email"
+                placeholder="john@example.com"
+                value={formData.clientEmail}
+                onChange={(e) =>
+                  setFormData({ ...formData, clientEmail: e.target.value })
+                }
+                required
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="startsAt">Date and time</Label>
+              <Input
+                id="startsAt"
+                type="datetime-local"
+                value={formData.startsAt}
+                onChange={(e) =>
+                  setFormData({ ...formData, startsAt: e.target.value })}
+                required
+              />
+            </div>
+
+            <Button
+              type="submit"
+              className="w-full"
+              disabled={
+                loading ||
+                !formData.clientName ||
+                !formData.clientEmail ||
+                !formData.startsAt
+              }
+            >
+              {loading ? "Booking…" : "Book appointment"}
+            </Button>
+
+            {error && (
+              <p className="text-sm text-destructive">{error}</p>
+            )}
+          </form>
+        </div>
+      </div>
     </div>
   );
 }
-
-return (
-  <div className="flex min-h-screen flex-col items-center justify-center bg-background text-foreground px-4">
-    <div className="w-full max-w-md">
-      <div className="rounded-xl border border-input bg-card p-6">
-        <div className="mb-6">
-          <h1 className="text-2xl font-bold text-foreground">
-            Book an appointment
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Select your details and confirm your booking.
-          </p>
-        </div>
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="clientName">Your name</Label>
-            <Input
-              id="clientName"
-              placeholder="John Doe"
-              value={formData.clientName}
-              onChange={(e) =>
-                setFormData({ ...formData, clientName: e.target.value })
-              }
-              required
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="clientEmail">Your email</Label>
-            <Input
-              id="clientEmail"
-              type="email"
-              placeholder="john@example.com"
-              value={formData.clientEmail}
-              onChange={(e) =>
-                setFormData({ ...formData, clientEmail: e.target.value })
-              }
-              required
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="startsAt">Date and time</Label>
-            <Input
-              id="startsAt"
-              type="datetime-local"
-              value={formData.startsAt}
-              onChange={(e) =>
-                setFormData({ ...formData, startsAt: e.target.value })}
-              required
-            />
-          </div>
-
-          <Button
-            type="submit"
-            className="w-full"
-            disabled={
-              loading ||
-              !formData.clientName ||
-              !formData.clientEmail ||
-              !formData.startsAt
-            }
-          >
-            {loading ? "Booking…" : "Book appointment"}
-          </Button>
-
-          {error && (
-            <p className="text-sm text-destructive">{error}</p>
-          )}
-        </form>
-      </div>
-    </div>
-  </div>
-</div>
-);
