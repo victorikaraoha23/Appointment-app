@@ -1,16 +1,20 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 
-const mockQueryBuilder = {
-  from: vi.fn(() => mockQueryBuilder),
-  where: vi.fn(() => mockQueryBuilder),
-  values: vi.fn(() => mockQueryBuilder),
-  returning: vi.fn(() => mockQueryBuilder),
-  limit: vi.fn(() => mockQueryBuilder),
-};
+let mockSelectResult: any[] = [];
+let mockInsertResult: any[] = [];
 
 const mockDb = vi.hoisted(() => ({
-  select: vi.fn(() => mockQueryBuilder),
-  insert: vi.fn(() => mockQueryBuilder),
+  select: vi.fn(() => ({
+    from: () => ({
+      where: () => Promise.resolve(mockSelectResult),
+      limit: () => Promise.resolve(mockSelectResult),
+    }),
+  })),
+  insert: vi.fn(() => ({
+    values: () => ({
+      returning: () => Promise.resolve(mockInsertResult),
+    }),
+  })),
 }));
 
 vi.mock("@/lib/db", () => ({
@@ -25,15 +29,10 @@ const mockValidateBootEnv = vi.hoisted(() => vi.fn());
 import { POST } from "@/app/api/book/route";
 
 beforeEach(() => {
-  mockQueryBuilder.from.mockReset();
-  mockQueryBuilder.where.mockReset();
-  mockQueryBuilder.values.mockReset();
-  mockQueryBuilder.returning.mockReset();
-  mockQueryBuilder.limit.mockReset();
+  mockSelectResult = [];
+  mockInsertResult = [];
   mockDb.select.mockReset();
   mockDb.insert.mockReset();
-  mockDb.select.mockReturnValue(mockQueryBuilder);
-  mockDb.insert.mockReturnValue(mockQueryBuilder);
   mockValidateBootEnv.mockReset();
 });
 
@@ -60,7 +59,7 @@ describe("POST /api/book", () => {
 
   it("returns 409 when time slot conflict", async () => {
     mockJson.mockResolvedValue(validBooking);
-    (mockQueryBuilder.where as any).mockImplementationOnce(() => Promise.resolve([{ id: "b_1" }]));
+    mockSelectResult = [{ id: "b_1" }];
     const req = mockRequest() as any;
     const res = await POST(req);
     expect(res.status).toBe(409);
@@ -68,8 +67,8 @@ describe("POST /api/book", () => {
 
   it("creates booking successfully", async () => {
     mockJson.mockResolvedValue(validBooking);
-    (mockQueryBuilder.where as any).mockImplementationOnce(() => Promise.resolve([]));
-    (mockQueryBuilder.returning as any).mockImplementationOnce(() => Promise.resolve([{ id: "b_1", workspaceId: validBooking.workspaceId, clientName: "John Doe", clientEmail: "john@example.com" }]));
+    mockSelectResult = [];
+    mockInsertResult = [{ id: "b_1", workspaceId: validBooking.workspaceId, clientName: "John Doe", clientEmail: "john@example.com" }];
     const req = mockRequest() as any;
     const res = await POST(req);
     expect(res.status).toBe(200);

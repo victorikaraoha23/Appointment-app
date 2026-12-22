@@ -1,17 +1,20 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 
-const mockQueryBuilder = {
-  from: vi.fn(() => mockQueryBuilder),
-  where: vi.fn(() => mockQueryBuilder),
-  orderBy: vi.fn(() => mockQueryBuilder),
-  limit: vi.fn(() => mockQueryBuilder),
-  returning: vi.fn(() => mockQueryBuilder),
-  values: vi.fn(() => mockQueryBuilder),
-};
+let mockSelectResult: any[] = [];
+let mockInsertResult: any[] = [];
 
 const mockDb = vi.hoisted(() => ({
-  select: vi.fn(() => mockQueryBuilder),
-  insert: vi.fn(() => mockQueryBuilder),
+  select: vi.fn(() => ({
+    from: () => ({
+      where: () => Promise.resolve(mockSelectResult),
+      orderBy: () => Promise.resolve(mockSelectResult),
+    }),
+  })),
+  insert: vi.fn(() => ({
+    values: () => ({
+      returning: () => Promise.resolve(mockInsertResult),
+    }),
+  })),
 }));
 
 vi.mock("@/lib/db", () => ({
@@ -33,14 +36,10 @@ vi.mock("@/lib/auth/token", () => ({
 import { POST } from "@/app/api/auth/register/route";
 
 beforeEach(() => {
-  mockQueryBuilder.from.mockReset();
-  mockQueryBuilder.where.mockReset();
-  mockQueryBuilder.returning.mockReset();
-  mockQueryBuilder.values.mockReset();
+  mockSelectResult = [];
+  mockInsertResult = [];
   mockDb.select.mockReset();
   mockDb.insert.mockReset();
-  mockDb.select.mockReturnValue(mockQueryBuilder);
-  mockDb.insert.mockReturnValue(mockQueryBuilder);
   mockVerifyToken.mockReset();
   mockValidateBootEnv.mockReset();
   mockSignToken.mockReset();
@@ -62,8 +61,8 @@ describe("POST /api/auth/register", () => {
 
   it("returns 409 when user already exists", async () => {
     mockJson.mockResolvedValue({ email: "test@test.com", password: "password123" });
-    (mockQueryBuilder.where as any).mockImplementationOnce(() => Promise.resolve([{ email: "test@test.com" }]));
-    (mockQueryBuilder.returning as any).mockImplementationOnce(() => Promise.resolve([{ id: "u_1" }]));
+    mockSelectResult = [{ email: "test@test.com" }];
+    mockInsertResult = [{ id: "u_1" }];
     const req = mockRequest() as any;
     req.headers = new Headers({ authorization: "Bearer test-token" });
     const res = await POST(req);
@@ -72,8 +71,8 @@ describe("POST /api/auth/register", () => {
 
   it("returns user token when registration successful", async () => {
     mockJson.mockResolvedValue({ email: "new@test.com", password: "password123" });
-    (mockQueryBuilder.where as any).mockImplementationOnce(() => Promise.resolve([]));
-    (mockQueryBuilder.returning as any).mockImplementationOnce(() => Promise.resolve([{ id: "u_1", email: "new@test.com" }]));
+    mockSelectResult = [];
+    mockInsertResult = [{ id: "u_1", email: "new@test.com" }];
     const req = mockRequest() as any;
     req.headers = new Headers({ authorization: "Bearer test-token" });
     const res = await POST(req);

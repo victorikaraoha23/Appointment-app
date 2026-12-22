@@ -1,14 +1,14 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 
-const mockQueryBuilder = {
-  from: vi.fn(() => mockQueryBuilder),
-  where: vi.fn(() => mockQueryBuilder),
-  limit: vi.fn(() => mockQueryBuilder),
-  values: vi.fn(() => mockQueryBuilder),
-};
+let mockSelectResult: any[] = [];
 
 const mockDb = vi.hoisted(() => ({
-  select: vi.fn(() => mockQueryBuilder),
+  select: vi.fn(() => ({
+    from: () => ({
+      where: () => Promise.resolve(mockSelectResult),
+      limit: () => Promise.resolve(mockSelectResult),
+    }),
+  })),
 }));
 
 vi.mock("@/lib/db", () => ({
@@ -29,12 +29,8 @@ vi.mock("@/lib/auth/token", () => ({
 import { POST } from "@/app/api/auth/login/route";
 
 beforeEach(() => {
-  mockQueryBuilder.from.mockReset();
-  mockQueryBuilder.where.mockReset();
-  mockQueryBuilder.limit.mockReset();
-  mockQueryBuilder.values.mockReset();
+  mockSelectResult = [];
   mockDb.select.mockReset();
-  mockDb.select.mockReturnValue(mockQueryBuilder);
   mockVerifyToken.mockReset();
   mockValidateBootEnv.mockReset();
   mockSignToken.mockReset();
@@ -56,7 +52,7 @@ describe("POST /api/auth/login", () => {
 
   it("returns 401 when user not found", async () => {
     mockJson.mockResolvedValue({ email: "test@test.com", password: "password123" });
-    (mockQueryBuilder.where as any).mockImplementationOnce(() => Promise.resolve([]));
+    mockSelectResult = [];
     const req = mockRequest() as any;
     req.headers = new Headers({ authorization: "Bearer test-token" });
     const res = await POST(req);
@@ -65,7 +61,7 @@ describe("POST /api/auth/login", () => {
 
   it("returns user token when credentials valid", async () => {
     mockJson.mockResolvedValue({ email: "test@test.com", password: "password123" });
-    (mockQueryBuilder.where as any).mockImplementationOnce(() => Promise.resolve([{ id: "u_1", email: "test@test.com", passwordHash: "hash", workspaceId: "w_1" }]));
+    mockSelectResult = [{ id: "u_1", email: "test@test.com", passwordHash: "hash", workspaceId: "w_1" }];
     const req = mockRequest() as any;
     req.headers = new Headers({ authorization: "Bearer test-token" });
     const res = await POST(req);
