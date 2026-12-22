@@ -19,7 +19,6 @@ vi.mock("@/lib/db", () => ({
   validateBootEnv: mockValidateBootEnv,
 }));
 
-const mockVerifyToken = vi.hoisted(() => vi.fn());
 const mockValidateBootEnv = vi.hoisted(() => vi.fn());
 
 import { POST } from "@/app/api/book/route";
