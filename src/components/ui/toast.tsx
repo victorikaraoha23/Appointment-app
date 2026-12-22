@@ -67,8 +67,7 @@ export function ToastProvider({
       {children}
       <div
         className={cn(
-          "fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none",
-          sm: "top-5 sm:top-5"
+          "fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none sm:top-5"
         )}
       >
         {state.toasts.map((toast) => {

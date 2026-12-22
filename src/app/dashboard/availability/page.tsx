@@ -274,8 +274,8 @@ export default function AvailabilityPage() {
                       >
                         {adding ? "Adding…" : "Add"}
                       </Button>
-                    </div>
-                  </form>
+                    </form>
+                  </div>
                 )}
                 </div>
               </div>
