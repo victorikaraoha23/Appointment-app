@@ -7,15 +7,6 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-interface AvailabilitySlot {
-  id: string;
-  workspaceId: string;
-  dayOfWeek: number;
-  startTime: string;
-  endTime: string;
-  isActive: boolean;
-} // Availability slot for a specific day of the week
-
 const DAYS = [
   "Sunday",
   "Monday",
@@ -27,7 +18,7 @@ const DAYS = [
 ];
 
 export default function AvailabilityPage() {
-  const [availability, setAvailability] = useState<AvailabilitySlot[]>([]);
+  const [availability, setAvailability] = useState<any[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     dayOfWeek: "",
