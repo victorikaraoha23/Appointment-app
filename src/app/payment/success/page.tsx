@@ -1,23 +1,21 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 
-export const dynamic = "force-dynamic";
-
 export default function PaymentSuccessPage() {
-  const searchParams = useSearchParams();
-  const plan = searchParams.get("plan") || "free";
-  const txRef = searchParams.get("tx_ref") || "";
+  const [plan, setPlan] = useState<string>("");
+  const [txRef, setTxRef] = useState<string>("");
   const [status, setStatus] = useState<"checking" | "success" | "error">("checking");
 
   useEffect(() => {
-    // In production, verify the payment with Flutterwave's /v3/transactions/:tx_ref/verify
-    // For now, mark as success if we have a tx_ref
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    setPlan(params.get("plan") || "free");
+    setTxRef(params.get("tx_ref") || "");
     setStatus(txRef ? "success" : "error");
-  }, [txRef]);
+  }, []);
 
   const planNames: Record<string, string> = {
     free: "Free",
@@ -70,9 +68,11 @@ export default function PaymentSuccessPage() {
           Your {planNames[plan]} plan is now active.
         </p>
         <div className="mt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
-          <span className="text-xs text-muted-foreground">
-            Transaction: {txRef}
-          </span>
+          {txRef && (
+            <span className="text-xs text-muted-foreground">
+              Transaction: {txRef}
+            </span>
+          )}
           <Link href="/dashboard">
             <Button>Go to dashboard</Button>
           </Link>
