@@ -5,6 +5,8 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 
+export const dynamic = "force-dynamic";
+
 export default function PaymentSuccessPage() {
   const searchParams = useSearchParams();
   const plan = searchParams.get("plan") || "free";
