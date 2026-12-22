@@ -7,15 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 
-interface Workspace {
-  id: string;
-  name: string;
-  ownerId: string;
-  createdAt: string;
-}
-
 export default function SettingsPage() {
-  const [workspace, setWorkspace] = useState<Workspace | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [saveLoading, setSaveLoading] = useState(false);
@@ -35,12 +27,6 @@ export default function SettingsPage() {
       if (res.ok) {
         const data = await res.json();
         if (data.bookings && data.bookings.length > 0) {
-          setWorkspace({
-            id: data.bookings[0].workspaceId,
-            name: "My Workspace",
-            ownerId: "",
-            createdAt: "",
-          });
           setNewName("My Workspace");
         }
       }
