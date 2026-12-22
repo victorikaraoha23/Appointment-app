@@ -1,8 +1,98 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+
+interface Plan {
+  id: string;
+  name: string;
+  price: number;
+  popular?: boolean;
+  features: string[];
+  buttonText: string;
+  variant: "default" | "outline";
+}
+
+const PLANS: Plan[] = [
+  {
+    id: "free",
+    name: "Free",
+    price: 0,
+    features: ["1 workspace", "10 bookings/month", "Email confirmations"],
+    buttonText: "Get started",
+    variant: "outline",
+  },
+  {
+    id: "pro",
+    name: "Pro",
+    price: 19,
+    popular: true,
+    features: [
+      "1 workspace",
+      "Unlimited bookings",
+      "Email confirmations",
+      "Custom domain",
+      "Priority support",
+    ],
+    buttonText: "Start Pro trial",
+    variant: "default",
+  },
+  {
+    id: "team",
+    name: "Team",
+    price: 49,
+    features: [
+      "5 workspaces",
+      "Unlimited bookings",
+      "Email confirmations",
+      "Custom domain",
+      "Team seats",
+      "Priority support",
+    ],
+    buttonText: "Contact sales",
+    variant: "outline",
+  },
+];
 
 export default function PricingPage() {
+  const [checkoutLoading, setCheckoutLoading] = useState<string | null>(null);
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
+
+  const initiateCheckout = async (plan: string) => {
+    setCheckoutLoading(plan);
+    setCheckoutError(null);
+
+    try {
+      const res = await fetch("/api/flutterwave/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ plan }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.error?.message || "Failed to start checkout");
+      }
+
+      if (!data.paymentRequired) {
+        // Free plan — go straight to dashboard
+        window.location.href = "/dashboard";
+        return;
+      }
+
+      if (data.paymentLink) {
+        window.location.href = data.paymentLink;
+      } else {
+        throw new Error("No payment link returned");
+      }
+    } catch (err) {
+      setCheckoutError(err instanceof Error ? err.message : "Checkout failed");
+      setCheckoutLoading(null);
+    }
+  };
+
   return (
     <div className="bg-background text-foreground min-h-screen">
       <nav className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur">
@@ -40,105 +130,56 @@ export default function PricingPage() {
             One plan for growing service businesses. Cancel anytime.
           </p>
           <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
-            <div
-              className={cn(
-                "rounded-2xl border p-8 flex flex-col",
-                "border-input bg-background"
-              )}
-            >
-              <h3 className="text-lg font-bold text-foreground">Free</h3>
-              <p className="text-lg font-bold text-foreground mb-2">$0</p>
-              <p className="text-sm text-muted-foreground mb-6">/month</p>
-              <ul className="space-y-3 text-sm text-muted-foreground mb-8">
-                <li className="flex items-center gap-2">
-                  <span className="text-emerald-500">✓</span>
-                  1 workspace
-                </li>
-                <li className="flex items-center gap-2">
-                  <span className="text-emerald-500">✓</span>
-                  10 bookings/month
-                </li>
-                <li className="flex items-center gap-2">
-                  <span className="text-emerald-500">✓</span>
-                  Email confirmations
-                </li>
-                <li className="flex items-center gap-2">
-                  <span className="text-rose-500">✗</span>
-                  Custom domain
-                </li>
-              </ul>
-              <Button variant="outline" className="w-full">
-                Get started
-              </Button>
-            </div>
-            <div className="relative rounded-2xl border p-8 flex flex-col border-primary bg-primary/5">
-              <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground text-xs font-bold px-2 py-1 rounded">
-                Most popular
+            {PLANS.map((plan) => (
+              <div
+                key={plan.id}
+                className={`
+                  relative rounded-2xl border p-8 flex flex-col ${
+                    plan.popular ? "border-primary bg-primary/5" : "border-input bg-background"
+                  }
+                `}
+              >
+                {plan.popular && (
+                  <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground text-xs font-bold px-2 py-1 rounded">
+                    Most popular
+                  </div>
+                )}
+                <h3 className="text-lg font-bold text-foreground">{plan.name}</h3>
+                <p className="text-lg font-bold text-foreground mb-2">${plan.price}</p>
+                <p className="text-sm text-muted-foreground mb-6">/month</p>
+                <ul className="space-y-3 text-sm text-muted-foreground mb-8">
+                  {plan.features.map((feature, i) => (
+                    <li key={i} className="flex items-center gap-2">
+                      <span className="text-emerald-500">✓</span>
+                      {feature}
+                    </li>
+                  ))}
+                </ul>
+                <Button
+                  className="w-full"
+                  variant={plan.variant}
+                  disabled={checkoutLoading === plan.id}
+                  onClick={() => initiateCheckout(plan.id)}
+                >
+                  {checkoutLoading === plan.id ? "Processing…" : plan.buttonText}
+                </Button>
               </div>
-              <h3 className="text-lg font-bold text-foreground">Pro</h3>
-              <p className="text-lg font-bold text-foreground mb-2">$19</p>
-              <p className="text-sm text-muted-foreground mb-6">/month</p>
-              <ul className="space-y-3 text-sm text-muted-foreground mb-8">
-                <li className="flex items-center gap-2">
-                  <span className="text-emerald-500">✓</span>
-                  1 workspace
-                </li>
-                <li className="flex items-center gap-2">
-                  <span className="text-emerald-500">✓</span>
-                  Unlimited bookings
-                </li>
-                <li className="flex items-center gap-2">
-                  <span className="text-emerald-500">✓</span>
-                  Email confirmations
-                </li>
-                <li className="flex items-center gap-2">
-                  <span className="text-emerald-500">✓</span>
-                  Custom domain
-                </li>
-                <li className="flex items-center gap-2">
-                  <span className="text-emerald-500">✓</span>
-                  Priority support
-                </li>
-              </ul>
-              <Button className="w-full">Start Pro trial</Button>
-            </div>
-            <div className="rounded-2xl border p-8 flex flex-col border-input bg-background">
-              <h3 className="text-lg font-bold text-foreground">Team</h3>
-              <p className="text-lg font-bold text-foreground mb-2">$49</p>
-              <p className="text-sm text-muted-foreground mb-6">/month</p>
-              <ul className="space-y-3 text-sm text-muted-foreground mb-8">
-                <li className="flex items-center gap-2">
-                  <span className="text-emerald-500">✓</span>
-                  5 workspaces
-                </li>
-                <li className="flex items-center gap-2">
-                  <span className="text-emerald-500">✓</span>
-                  Unlimited bookings
-                </li>
-                <li className="flex items-center gap-2">
-                  <span className="text-emerald-500">✓</span>
-                  Email confirmations
-                </li>
-                <li className="flex items-center gap-2">
-                  <span className="text-emerald-500">✓</span>
-                  Custom domain
-                </li>
-                <li className="flex items-center gap-2">
-                  <span className="text-emerald-500">✓</span>
-                  Team seats
-                </li>
-                <li className="flex items-center gap-2">
-                  <span className="text-emerald-500">✓</span>
-                  Priority support
-                </li>
-              </ul>
-              <Button variant="outline" className="w-full">
-                Contact sales
-              </Button>
-            </div>
+            ))}
           </div>
         </div>
       </section>
+
+      {checkoutError && (
+        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 bg-rose-500/90 text-white px-6 py-3 rounded-lg shadow-lg">
+          {checkoutError}
+          <button
+            onClick={() => setCheckoutError(null)}
+            className="ml-4 text-rose-100 hover:text-white underline"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
 
       <footer className="border-t border-border bg-background py-12 px-6 text-center">
         <p className="text-sm text-muted-foreground">Appointly. Simple appointment booking.</p>

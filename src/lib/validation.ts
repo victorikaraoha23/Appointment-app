@@ -29,3 +29,9 @@ export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
 export type AvailabilityInput = z.infer<typeof availabilitySchema>;
 export type BookingInput = z.infer<typeof bookingSchema>;
+
+export const pricingSchema = z.object({
+  plan: z.enum(["free", "pro", "team"]),
+});
+
+export type PricingInput = z.infer<typeof pricingSchema>;
