@@ -12,11 +12,13 @@ import { pricingSchema } from "@/lib/validation";
 validateAuthEnv();
 validateDbEnv();
 
-const FLUTTERWAVE_SECRET_KEY = process.env.FLUTTERWAVE_SECRET_KEY;
-
-if (!FLUTTERWAVE_SECRET_KEY) {
-  throw new Error("FLUTTERWAVE_SECRET_KEY is not set");
-}
+const getFlutterwaveSecretKey = () => {
+  const key = process.env.FLUTTERWAVE_SECRET_KEY;
+  if (!key) {
+    throw new Error("FLUTTERWAVE_SECRET_KEY is not set");
+  }
+  return key;
+};
 
 export async function POST(req: Request): Promise<Response> {
   try {
@@ -89,7 +91,7 @@ export async function POST(req: Request): Promise<Response> {
     const flutterwaveRes = await fetch("https://api.flutterwave.com/v3/payments", {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${FLUTTERWAVE_SECRET_KEY}`,
+        Authorization: `Bearer ${getFlutterwaveSecretKey()}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
