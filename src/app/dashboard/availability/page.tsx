@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Separator } from "@/components/ui/separator";
 
 interface AvailabilitySlot {
   id: string;
@@ -29,7 +28,6 @@ const DAYS = [
 
 export default function AvailabilityPage() {
   const [availability, setAvailability] = useState<AvailabilitySlot[]>([]);
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     dayOfWeek: "",
@@ -44,7 +42,6 @@ export default function AvailabilityPage() {
 
   async function fetchAvailability() {
     try {
-      setLoading(true);
       const token = localStorage.getItem("appointly_token");
       const res = await fetch("/api/availability", {
         headers: {
@@ -61,8 +58,6 @@ export default function AvailabilityPage() {
       }
     } catch {
       setError("Failed to load availability");
-    } finally {
-      setLoading(false);
     }
   }
 

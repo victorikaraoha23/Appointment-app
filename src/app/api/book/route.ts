@@ -2,7 +2,7 @@ export const runtime = "nodejs";
 
 import { NextResponse } from "next/server";
 import { getDb, appointment, workspace } from "@/lib/db";
-import { eq, and, gte, lt, gt } from "drizzle-orm";
+import { eq, and, lt, gt } from "drizzle-orm";
 import { bookingSchema } from "@/lib/validation";
 import { sendBookingConfirmation } from "@/lib/email";
 
