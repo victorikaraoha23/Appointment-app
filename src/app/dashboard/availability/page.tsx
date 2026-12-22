@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -15,6 +14,13 @@ export default function AvailabilityPage() {
     { day: "Friday", start: "09:00", end: "15:00", active: true },
   ]);
   const [loading, setLoading] = useState(false);
+  const [newAvailability, setNewAvailability] = useState({
+    dayOfWeek: "",
+    startTime: "",
+    endTime: "",
+  });
+
+  const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
