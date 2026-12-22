@@ -1,7 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 
 export default function BookingsPage() {
   const [bookings, setBookings] = useState([
@@ -46,7 +48,7 @@ export default function BookingsPage() {
             </div>
           ) : (
             <div className="space-y-3">
-              {bookings.map((b) => (
+              {bookings.map((b: any) => (
                 <div
                   key={b.id}
                   className="flex items-center justify-between p-4 rounded-lg border border-input bg-card"

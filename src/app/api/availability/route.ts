@@ -70,7 +70,7 @@ export async function POST(req: Request): Promise<Response> {
     const { dayOfWeek, startTime, endTime, isActive } = validated.data;
     const db = getDb();
 
-    const [newAvailability] = await db
+    const [newAvailability] = (await db
       .insert(availability)
       .values({
         workspaceId: payload.workspaceId,
@@ -79,7 +79,7 @@ export async function POST(req: Request): Promise<Response> {
         endTime,
         isActive: isActive ?? true,
       })
-      .returning();
+      .returning()) as any[];
 
     return NextResponse.json({ availability: newAvailability });
   } catch (err) {

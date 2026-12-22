@@ -1,6 +1,6 @@
 "use client";
 
-import * as React from "react";
+import { useState } from "react";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -109,7 +109,7 @@ export default function DashboardHome() {
             </div>
           ) : (
             <div className="space-y-3">
-              {bookings.slice(0, 5).map((b) => (
+              {bookings.slice(0, 5).map((b: any) => (
                 <div
                   key={b.id}
                   className="flex items-center justify-between p-4 rounded-lg border border-input bg-card"

@@ -27,8 +27,8 @@ export async function GET(req: Request): Promise<Response> {
     const rows = await db
       .select()
       .from(appointment)
-      .where(eq(appointment.workspaceId, payload.workspaceId))
-      .orderBy(desc(appointment.startsAt));
+      .where(eq(appointment.workspaceId, payload.workspaceId!))
+      .orderBy(appointment.startsAt);
 
     return NextResponse.json({ bookings: rows });
   } catch (err) {

@@ -45,14 +45,14 @@ export async function POST(req: Request): Promise<Response> {
     }
 
     const passwordHash = await hashPassword(password);
-    const [newWorkspace] = await db
+    const [newWorkspace] = (await db
       .insert(workspace)
       .values({ name: `${email}'s workspace` })
-      .returning();
-    const [newUser] = await db
+      .returning()) as any[];
+    const [newUser] = (await db
       .insert(user)
       .values({ email, passwordHash, workspaceId: newWorkspace.id })
-      .returning();
+      .returning()) as any[];
 
     const token = await signToken({
       userId: newUser.id,
