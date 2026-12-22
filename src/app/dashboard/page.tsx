@@ -25,7 +25,7 @@ export default function DashboardHome() {
     }
   }
 
-  React.useEffect(() => {
+  useEffect(() => {
     fetchBookings();
   }, []);
 
