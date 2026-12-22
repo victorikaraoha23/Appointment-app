@@ -14,7 +14,7 @@ interface AvailabilitySlot {
   startTime: string;
   endTime: string;
   isActive: boolean;
-}
+} // Availability slot for a specific day of the week
 
 const DAYS = [
   "Sunday",
