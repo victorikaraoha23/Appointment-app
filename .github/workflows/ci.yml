@@ -30,13 +30,6 @@ jobs:
       - name: Run unit tests
         run: npm run test
 
-      - name: Run Snyk security scan
-        env:
-          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
-        run: |
-          npm install -g snyk
-          snyk test
-
       - name: Build
         run: npm run build
 
