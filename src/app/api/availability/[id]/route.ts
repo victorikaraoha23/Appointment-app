@@ -19,7 +19,7 @@ const updateSchema = z.object({
 
 export async function PATCH(
   req: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ): Promise<Response> {
   try {
     const authHeader = req.headers.get("authorization");
@@ -33,6 +33,7 @@ export async function PATCH(
     const token = authHeader.substring(7);
     await verifyToken(token);
 
+    const { id } = await params;
     const body = await req.json();
     const validated = updateSchema.safeParse(body);
     if (!validated.success) {
@@ -51,7 +52,7 @@ export async function PATCH(
     const [existing] = await db
       .select()
       .from(availability)
-      .where(eq(availability.id, params.id));
+      .where(eq(availability.id, id));
 
     if (!existing) {
       return NextResponse.json(
@@ -63,7 +64,7 @@ export async function PATCH(
     const [updated] = await db
       .update(availability)
       .set(validated.data)
-      .where(eq(availability.id, params.id))
+      .where(eq(availability.id, id))
       .returning();
 
     return NextResponse.json({ availability: updated });
@@ -78,7 +79,7 @@ export async function PATCH(
 
 export async function DELETE(
   req: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ): Promise<Response> {
   try {
     const authHeader = req.headers.get("authorization");
@@ -92,11 +93,12 @@ export async function DELETE(
     const token = authHeader.substring(7);
     await verifyToken(token);
 
+    const { id } = await params;
     const db = getDb();
     const [existing] = await db
       .select()
       .from(availability)
-      .where(eq(availability.id, params.id));
+      .where(eq(availability.id, id));
 
     if (!existing) {
       return NextResponse.json(
@@ -105,7 +107,7 @@ export async function DELETE(
       );
     }
 
-    await db.delete(availability).where(eq(availability.id, params.id));
+    await db.delete(availability).where(eq(availability.id, id));
 
     return NextResponse.json({ success: true });
   } catch (err) {
