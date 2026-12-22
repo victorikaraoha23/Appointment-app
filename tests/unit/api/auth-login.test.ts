@@ -30,10 +30,10 @@ import { POST } from "@/app/api/auth/login/route";
 
 beforeEach(() => {
   mockSelectResult = [];
-  mockDb.select.mockReset();
-  mockVerifyToken.mockReset();
-  mockValidateBootEnv.mockReset();
-  mockSignToken.mockReset();
+  mockDb.select.mockClear();
+  mockVerifyToken.mockClear();
+  mockValidateBootEnv.mockClear();
+  mockSignToken.mockClear();
 });
 
 const mockJson = vi.fn();

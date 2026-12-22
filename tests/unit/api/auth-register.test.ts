@@ -38,11 +38,11 @@ import { POST } from "@/app/api/auth/register/route";
 beforeEach(() => {
   mockSelectResult = [];
   mockInsertResult = [];
-  mockDb.select.mockReset();
-  mockDb.insert.mockReset();
-  mockVerifyToken.mockReset();
-  mockValidateBootEnv.mockReset();
-  mockSignToken.mockReset();
+  mockDb.select.mockClear();
+  mockDb.insert.mockClear();
+  mockVerifyToken.mockClear();
+  mockValidateBootEnv.mockClear();
+  mockSignToken.mockClear();
 });
 
 const mockJson = vi.fn();

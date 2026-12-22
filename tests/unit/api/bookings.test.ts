@@ -28,9 +28,9 @@ import { GET } from "@/app/api/bookings/route";
 
 beforeEach(() => {
   mockSelectResult = [];
-  mockDb.select.mockReset();
-  mockVerifyToken.mockReset();
-  mockValidateBootEnv.mockReset();
+  mockDb.select.mockClear();
+  mockVerifyToken.mockClear();
+  mockValidateBootEnv.mockClear();
 });
 
 const mockRequest = vi.fn(() => ({

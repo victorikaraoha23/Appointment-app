@@ -36,10 +36,10 @@ import { GET, POST } from "@/app/api/availability/route";
 beforeEach(() => {
   mockSelectResult = [];
   mockInsertResult = [];
-  mockDb.select.mockReset();
-  mockDb.insert.mockReset();
-  mockVerifyToken.mockReset();
-  mockValidateBootEnv.mockReset();
+  mockDb.select.mockClear();
+  mockDb.insert.mockClear();
+  mockVerifyToken.mockClear();
+  mockValidateBootEnv.mockClear();
 });
 
 const mockJson = vi.fn();

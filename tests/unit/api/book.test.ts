@@ -31,9 +31,9 @@ import { POST } from "@/app/api/book/route";
 beforeEach(() => {
   mockSelectResult = [];
   mockInsertResult = [];
-  mockDb.select.mockReset();
-  mockDb.insert.mockReset();
-  mockValidateBootEnv.mockReset();
+  mockDb.select.mockClear();
+  mockDb.insert.mockClear();
+  mockValidateBootEnv.mockClear();
 });
 
 const mockJson = vi.fn();
