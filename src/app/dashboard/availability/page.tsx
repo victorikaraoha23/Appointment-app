@@ -41,7 +41,7 @@ export default function AvailabilityPage() {
       });
       if (res.ok) {
         const data = await res.json();
-        setAvailability(data.availabilities || []);
+        setAvailability(data.availability || []);
       } else if (res.status === 401) {
         setError("Not authenticated");
       } else {
@@ -101,7 +101,7 @@ export default function AvailabilityPage() {
 
       if (res.ok) {
         setAvailability(
-          availability.map((a) =>
+          availability.map((a: any) =>
             a.id === id ? { ...a, isActive: !isActive } : a
           )
         );
@@ -126,7 +126,7 @@ export default function AvailabilityPage() {
       });
 
       if (res.ok) {
-        setAvailability(availability.filter((a) => a.id !== id));
+        setAvailability(availability.filter((a: any) => a.id !== id));
       } else {
         setError("Failed to delete availability");
       }
@@ -140,9 +140,7 @@ export default function AvailabilityPage() {
       <div className="space-y-6">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-foreground">
-              Availability
-            </h1>
+            <h1 className="text-2xl font-bold text-foreground">Availability</h1>
             <p className="text-sm text-muted-foreground mt-1">
               Set your working hours. Clients can only book during these times.
             </p>
@@ -167,7 +165,7 @@ export default function AvailabilityPage() {
 
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {DAYS.map((dayName, index) => {
-            const slot = availability.find((a) => a.dayOfWeek === index);
+            const slot = availability.find((a: any) => a.dayOfWeek === index);
             return (
               <div
                 key={dayName}
@@ -263,7 +261,7 @@ export default function AvailabilityPage() {
                     </form>
                   </div>
                 )}
-                </div>
+              </div>
             );
           })}
         </div>
