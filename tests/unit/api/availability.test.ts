@@ -60,7 +60,7 @@ describe("GET /api/availability", () => {
 
   it("returns availability list", async () => {
     (mockVerifyToken as any).mockResolvedValue({ userId: "u_1", workspaceId: "w_1" });
-    (mockQueryBuilder.orderBy as any).mockResolvedValue([
+    (mockQueryBuilder.orderBy as any).mockResolvedValueOnce([
       { id: "a_1", workspaceId: "w_1", dayOfWeek: 1, startTime: "09:00", endTime: "17:00", isActive: true },
     ]);
     const req = mockRequest() as any;
@@ -90,7 +90,7 @@ describe("POST /api/availability", () => {
   it("creates availability", async () => {
     (mockVerifyToken as any).mockResolvedValue({ userId: "u_1", workspaceId: "w_1" });
     mockJson.mockResolvedValue({ dayOfWeek: 1, startTime: "09:00", endTime: "17:00" });
-    (mockQueryBuilder.returning as any).mockResolvedValue([{ id: "a_1", workspaceId: "w_1", dayOfWeek: 1, startTime: "09:00", endTime: "17:00", isActive: true }]);
+    (mockQueryBuilder.returning as any).mockResolvedValueOnce([{ id: "a_1", workspaceId: "w_1", dayOfWeek: 1, startTime: "09:00", endTime: "17:00", isActive: true }]);
     const req = mockRequest() as any;
     const res = await POST(req);
     expect(res.status).toBe(200);

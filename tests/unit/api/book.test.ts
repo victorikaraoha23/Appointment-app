@@ -60,7 +60,7 @@ describe("POST /api/book", () => {
 
   it("returns 409 when time slot conflict", async () => {
     mockJson.mockResolvedValue(validBooking);
-    (mockQueryBuilder.where as any).mockResolvedValue([{ id: "b_1" }]);
+    (mockQueryBuilder.where as any).mockResolvedValueOnce([{ id: "b_1" }]);
     const req = mockRequest() as any;
     const res = await POST(req);
     expect(res.status).toBe(409);
@@ -68,8 +68,8 @@ describe("POST /api/book", () => {
 
   it("creates booking successfully", async () => {
     mockJson.mockResolvedValue(validBooking);
-    (mockQueryBuilder.where as any).mockResolvedValue([]);
-    (mockQueryBuilder.returning as any).mockResolvedValue([{ id: "b_1", workspaceId: validBooking.workspaceId, clientName: "John Doe", clientEmail: "john@example.com" }]);
+    (mockQueryBuilder.where as any).mockResolvedValueOnce([]);
+    (mockQueryBuilder.returning as any).mockResolvedValueOnce([{ id: "b_1", workspaceId: validBooking.workspaceId, clientName: "John Doe", clientEmail: "john@example.com" }]);
     const req = mockRequest() as any;
     const res = await POST(req);
     expect(res.status).toBe(200);
