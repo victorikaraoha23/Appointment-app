@@ -58,6 +58,13 @@ export async function POST(req: Request): Promise<Response> {
       .where(eq(workspace.ownerId, existing.id))
       .limit(1);
 
+    if (!ws) {
+      return NextResponse.json(
+        { error: { code: "WORKSPACE_NOT_FOUND", message: "No workspace found for user" } },
+        { status: 404 }
+      );
+    }
+
     const token = await signToken({
       userId: existing.id,
       workspaceId: ws.id,

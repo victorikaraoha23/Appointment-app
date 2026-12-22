@@ -17,7 +17,7 @@ export default function LandingPage() {
             <Link href="/" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
               Features
             </Link>
-            <Link href="/dashboard" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+            <Link href="/auth/login" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
               Sign in
             </Link>
           </div>

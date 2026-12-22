@@ -2,7 +2,7 @@ export const runtime = "nodejs";
 
 import { NextResponse } from "next/server";
 import { getDb, appointment, workspace } from "@/lib/db";
-import { eq, and, gte, lt } from "drizzle-orm";
+import { eq, and, gte, lt, gt } from "drizzle-orm";
 import { bookingSchema } from "@/lib/validation";
 import { sendBookingConfirmation } from "@/lib/email";
 
@@ -28,15 +28,16 @@ export async function POST(req: Request): Promise<Response> {
 
     const db = getDb();
 
-    // Check for overlap
+    // Check for overlap: new range [startsAt, endsAt) overlaps existing [startsAt, endsAt)
+    // when existing.startsAt < new.endsAt AND existing.endsAt > new.startsAt
     const existing = await db
       .select()
       .from(appointment)
       .where(
         and(
           eq(appointment.workspaceId, workspaceId),
-          gte(appointment.startsAt, new Date(startsAt)),
-          lt(appointment.startsAt, new Date(endsAt))
+          lt(appointment.startsAt, new Date(endsAt)),
+          gt(appointment.endsAt, new Date(startsAt))
         )
       );
 

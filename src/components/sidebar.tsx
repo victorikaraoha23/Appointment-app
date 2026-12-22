@@ -10,6 +10,7 @@ const navItems = [
   { name: "Dashboard", href: "/dashboard", icon: "📅" },
   { name: "Availability", href: "/dashboard/availability", icon: "⏰" },
   { name: "Bookings", href: "/dashboard/bookings", icon: "📋" },
+  { name: "Settings", href: "/dashboard/settings", icon: "⚙️" },
 ];
 
 export function Sidebar() {

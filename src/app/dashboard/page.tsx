@@ -12,7 +12,9 @@ export default function DashboardHome() {
   async function fetchBookings() {
     try {
       const res = await fetch("/api/bookings", {
-        headers: { Authorization: `Bearer ${localStorage.getItem("appointly_token")}` },
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("appointly_token")}`,
+        },
       });
       if (res.ok) {
         const data = await res.json();
