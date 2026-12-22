@@ -3,13 +3,13 @@ export const runtime = "nodejs";
 import { NextResponse } from "next/server";
 import { createHmac } from "crypto";
 
-const PADDLE_VERIFICATION_KEY = process.env.PADDLE_VERIFICATION_KEY;
-
-if (!PADDLE_VERIFICATION_KEY) {
-  throw new Error("PADDLE_VERIFICATION_KEY is not set");
-}
-
-const hmacKey = PADDLE_VERIFICATION_KEY;
+const getPaddleVerificationKey = () => {
+  const key = process.env.PADDLE_VERIFICATION_KEY;
+  if (!key) {
+    throw new Error("PADDLE_VERIFICATION_KEY is not set");
+  }
+  return key;
+};
 
 export async function POST(req: Request): Promise<Response> {
   try {
@@ -25,7 +25,7 @@ export async function POST(req: Request): Promise<Response> {
     }
 
     // Paddle signs the raw body. Verify the HMAC signature.
-    const expectedSignature = createHmac("sha256", hmacKey)
+    const expectedSignature = createHmac("sha256", getPaddleVerificationKey())
       .update(body)
       .digest("hex");
 
