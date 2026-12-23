@@ -53,18 +53,6 @@ export async function POST(req: Request): Promise<Response> {
       (endDate.getTime() - startDate.getTime()) / (1000 * 60)
     );
 
-    if (durationMinutes > MAX_DURATION_MINUTES) {
-      return NextResponse.json(
-        {
-          error: {
-            code: "VALIDATION_ERROR",
-            message: `Booking duration cannot exceed ${MAX_DURATION_MINUTES} minutes`,
-          },
-        },
-        { status: 400 }
-      );
-    }
-
     const db = getDb();
 
     // Check for overlap: new range [startsAt, endsAt) overlaps existing [startsAt, endsAt)
