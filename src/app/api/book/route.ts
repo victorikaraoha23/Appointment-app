@@ -6,8 +6,21 @@ import { eq, and, lt, gt } from "drizzle-orm";
 import { bookingSchema } from "@/lib/validation";
 import { sendBookingConfirmation } from "@/lib/email";
 
+const MAX_DURATION_MINUTES = 480; // 8 hours max booking
+
+function requireEnv() {
+  if (!process.env.DATABASE_URL) {
+    throw new Error("DATABASE_URL is not set");
+  }
+  if (!process.env.JWT_SECRET) {
+    throw new Error("JWT_SECRET is not set");
+  }
+}
+
 export async function POST(req: Request): Promise<Response> {
   try {
+    requireEnv();
+
     const body = await req.json();
 
     const validated = bookingSchema.safeParse(body);
@@ -26,6 +39,45 @@ export async function POST(req: Request): Promise<Response> {
     const { workspaceId, clientName, clientEmail, startsAt, endsAt } =
       validated.data;
 
+    const startDate = new Date(startsAt);
+    const endDate = new Date(endsAt);
+
+    // Validate date range
+    if (isNaN(startDate.getTime()) || isNaN(endDate.getTime())) {
+      return NextResponse.json(
+        { error: { code: "VALIDATION_ERROR", message: "Invalid date format" } },
+        { status: 400 }
+      );
+    }
+
+    if (endDate <= startDate) {
+      return NextResponse.json(
+        {
+          error: {
+            code: "VALIDATION_ERROR",
+            message: "End time must be after start time",
+          },
+        },
+        { status: 400 }
+      );
+    }
+
+    const durationMinutes = Math.round(
+      (endDate.getTime() - startDate.getTime()) / (1000 * 60)
+    );
+
+    if (durationMinutes > MAX_DURATION_MINUTES) {
+      return NextResponse.json(
+        {
+          error: {
+            code: "VALIDATION_ERROR",
+            message: `Booking duration cannot exceed ${MAX_DURATION_MINUTES} minutes`,
+          },
+        },
+        { status: 400 }
+      );
+    }
+
     const db = getDb();
 
     // Check for overlap: new range [startsAt, endsAt) overlaps existing [startsAt, endsAt)
@@ -36,8 +88,8 @@ export async function POST(req: Request): Promise<Response> {
       .where(
         and(
           eq(appointment.workspaceId, workspaceId),
-          lt(appointment.startsAt, new Date(endsAt)),
-          gt(appointment.endsAt, new Date(startsAt))
+          lt(appointment.startsAt, endDate),
+          gt(appointment.endsAt, startDate)
         )
       );
 
@@ -54,29 +106,26 @@ export async function POST(req: Request): Promise<Response> {
         workspaceId,
         clientName,
         clientEmail,
-        startsAt: new Date(startsAt),
-        endsAt: new Date(endsAt),
+        startsAt: startDate,
+        endsAt: endDate,
       })
       .returning();
 
     // Send confirmation email (non-blocking)
     try {
-      const ws = await db
+      const [ws] = await db
         .select()
         .from(workspace)
         .where(eq(workspace.id, workspaceId))
         .limit(1);
 
-      if (ws.length > 0) {
+      if (ws) {
         await sendBookingConfirmation({
           clientEmail,
           clientName,
-          businessName: ws[0].name,
+          businessName: ws.name,
           appointmentTime: startsAt,
-          duration: Math.round(
-            (new Date(endsAt).getTime() - new Date(startsAt).getTime()) /
-              (1000 * 60)
-          ),
+          duration: durationMinutes,
           bookingId: booking.id,
         });
       }

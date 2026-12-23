@@ -6,14 +6,20 @@ import { signToken } from "@/lib/auth/token";
 import { getDb, user, workspace } from "@/lib/db";
 import { eq } from "drizzle-orm";
 import { loginSchema } from "@/lib/validation";
-import { validateBootEnv as validateAuthEnv } from "@/lib/auth/token";
-import { validateBootEnv as validateDbEnv } from "@/lib/db";
 
-validateAuthEnv();
-validateDbEnv();
+function requireEnv() {
+  if (!process.env.DATABASE_URL) {
+    throw new Error("DATABASE_URL is not set");
+  }
+  if (!process.env.JWT_SECRET) {
+    throw new Error("JWT_SECRET is not set");
+  }
+}
 
 export async function POST(req: Request): Promise<Response> {
   try {
+    requireEnv();
+
     const body = await req.json();
 
     const validated = loginSchema.safeParse(body);
@@ -37,15 +43,16 @@ export async function POST(req: Request): Promise<Response> {
       .from(user)
       .where(eq(user.email, email));
 
-    if (!existing) {
-      return NextResponse.json(
-        { error: { code: "INVALID_CREDENTIALS", message: "Invalid email or password" } },
-        { status: 401 }
-      );
+    // Always run password comparison even if user not found, to prevent
+    // timing attacks that reveal whether an email exists.
+    let passwordOk = false;
+    if (existing) {
+      passwordOk = await verifyPassword(password, existing.passwordHash);
+    } else {
+      await verifyPassword(password, "dummy-hash-for-timing-protection");
     }
 
-    const ok = await verifyPassword(password, existing.passwordHash);
-    if (!ok) {
+    if (!existing || !passwordOk) {
       return NextResponse.json(
         { error: { code: "INVALID_CREDENTIALS", message: "Invalid email or password" } },
         { status: 401 }

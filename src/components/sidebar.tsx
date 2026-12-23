@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useThemeContext } from "@/components/theme-provider";
 import { cn } from "@/lib/utils";
 
@@ -15,6 +15,7 @@ const navItems = [
 
 export function Sidebar() {
   const pathname = usePathname();
+  const router = useRouter();
   const { theme, toggle } = useThemeContext();
 
   return (
@@ -59,7 +60,14 @@ export function Sidebar() {
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-semibold text-foreground truncate">Owner</p>
-            <button className="text-xs text-muted-foreground hover:text-foreground">
+            <button
+              onClick={() => {
+                localStorage.removeItem("appointly_token");
+                localStorage.removeItem("appointly_workspace");
+                router.push("/");
+              }}
+              className="text-xs text-muted-foreground hover:text-foreground"
+            >
               Sign out
             </button>
           </div>

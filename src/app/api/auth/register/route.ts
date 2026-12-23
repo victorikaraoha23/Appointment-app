@@ -6,14 +6,20 @@ import { signToken } from "@/lib/auth/token";
 import { getDb, user, workspace } from "@/lib/db";
 import { eq } from "drizzle-orm";
 import { registerSchema } from "@/lib/validation";
-import { validateBootEnv as validateAuthEnv } from "@/lib/auth/token";
-import { validateBootEnv as validateDbEnv } from "@/lib/db";
 
-validateAuthEnv();
-validateDbEnv();
+function requireEnv() {
+  if (!process.env.DATABASE_URL) {
+    throw new Error("DATABASE_URL is not set");
+  }
+  if (!process.env.JWT_SECRET) {
+    throw new Error("JWT_SECRET is not set");
+  }
+}
 
 export async function POST(req: Request): Promise<Response> {
   try {
+    requireEnv();
+
     const body = await req.json();
 
     const validated = registerSchema.safeParse(body);
