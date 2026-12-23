@@ -6,19 +6,8 @@ import { getDb, availability } from "@/lib/db";
 import { desc } from "drizzle-orm";
 import { availabilitySchema } from "@/lib/validation";
 
-function requireEnv() {
-  if (!process.env.DATABASE_URL) {
-    throw new Error("DATABASE_URL is not set");
-  }
-  if (!process.env.JWT_SECRET) {
-    throw new Error("JWT_SECRET is not set");
-  }
-}
-
 export async function GET(req: Request): Promise<Response> {
   try {
-    requireEnv();
-
     const authHeader = req.headers.get("authorization");
     if (!authHeader?.startsWith("Bearer ")) {
       return NextResponse.json(
@@ -48,8 +37,6 @@ export async function GET(req: Request): Promise<Response> {
 
 export async function POST(req: Request): Promise<Response> {
   try {
-    requireEnv();
-
     const authHeader = req.headers.get("authorization");
     if (!authHeader?.startsWith("Bearer ")) {
       return NextResponse.json(

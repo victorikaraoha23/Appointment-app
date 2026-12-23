@@ -6,15 +6,6 @@ import { getDb, availability } from "@/lib/db";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 
-function requireEnv() {
-  if (!process.env.DATABASE_URL) {
-    throw new Error("DATABASE_URL is not set");
-  }
-  if (!process.env.JWT_SECRET) {
-    throw new Error("JWT_SECRET is not set");
-  }
-}
-
 const updateSchema = z.object({
   isActive: z.boolean().optional(),
   startTime: z.string().regex(/^\d{2}:\d{2}$/, "Invalid time format").optional(),
@@ -26,8 +17,6 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ): Promise<Response> {
   try {
-    requireEnv();
-
     const authHeader = req.headers.get("authorization");
     if (!authHeader?.startsWith("Bearer ")) {
       return NextResponse.json(
@@ -88,8 +77,6 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ): Promise<Response> {
   try {
-    requireEnv();
-
     const authHeader = req.headers.get("authorization");
     if (!authHeader?.startsWith("Bearer ")) {
       return NextResponse.json(

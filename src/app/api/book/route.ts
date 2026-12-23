@@ -6,21 +6,8 @@ import { eq, and, lt, gt } from "drizzle-orm";
 import { bookingSchema } from "@/lib/validation";
 import { sendBookingConfirmation } from "@/lib/email";
 
-const MAX_DURATION_MINUTES = 480; // 8 hours max booking
-
-function requireEnv() {
-  if (!process.env.DATABASE_URL) {
-    throw new Error("DATABASE_URL is not set");
-  }
-  if (!process.env.JWT_SECRET) {
-    throw new Error("JWT_SECRET is not set");
-  }
-}
-
 export async function POST(req: Request): Promise<Response> {
   try {
-    requireEnv();
-
     const body = await req.json();
 
     const validated = bookingSchema.safeParse(body);

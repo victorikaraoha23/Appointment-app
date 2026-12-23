@@ -56,43 +56,6 @@ const PLANS: Plan[] = [
 ];
 
 export default function PricingPage() {
-  const [checkoutLoading, setCheckoutLoading] = useState<string | null>(null);
-  const [checkoutError, setCheckoutError] = useState<string | null>(null);
-
-  const initiateCheckout = async (plan: string) => {
-    setCheckoutLoading(plan);
-    setCheckoutError(null);
-
-    try {
-      const res = await fetch("/api/paddle/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ plan }),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(data.error?.message || "Failed to start checkout");
-      }
-
-      if (!data.paymentRequired) {
-        // Free plan — go straight to dashboard
-        window.location.href = "/dashboard";
-        return;
-      }
-
-      if (data.paymentLink) {
-        window.location.href = data.paymentLink;
-      } else {
-        throw new Error("No payment link returned");
-      }
-    } catch (err) {
-      setCheckoutError(err instanceof Error ? err.message : "Checkout failed");
-      setCheckoutLoading(null);
-    }
-  };
-
   return (
     <div className="bg-background text-foreground min-h-screen">
       <nav className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur">
@@ -158,28 +121,25 @@ export default function PricingPage() {
                 <Button
                   className="w-full"
                   variant={plan.variant}
-                  disabled={checkoutLoading === plan.id}
-                  onClick={() => initiateCheckout(plan.id)}
+                  asChild
                 >
-                  {checkoutLoading === plan.id ? "Processing…" : plan.buttonText}
+                  <Link
+                    href={
+                      plan.id === "free"
+                        ? "/auth/register"
+                        : plan.id === "pro"
+                          ? "/auth/login"
+                          : "#"
+                    }
+                  >
+                    {plan.buttonText}
+                  </Link>
                 </Button>
               </div>
             ))}
           </div>
         </div>
       </section>
-
-      {checkoutError && (
-        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 bg-rose-500/90 text-white px-6 py-3 rounded-lg shadow-lg">
-          {checkoutError}
-          <button
-            onClick={() => setCheckoutError(null)}
-            className="ml-4 text-rose-100 hover:text-white underline"
-          >
-            Dismiss
-          </button>
-        </div>
-      )}
 
       <footer className="border-t border-border bg-background py-12 px-6 text-center">
         <p className="text-sm text-muted-foreground">Appointly. Simple appointment booking.</p>
