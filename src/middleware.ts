@@ -17,7 +17,7 @@ function addSecurityHeaders(response: NextResponse): NextResponse {
   return response;
 }
 
-export function middleware(req: NextRequest) {
+export function middleware(_req: NextRequest) {
   const response = NextResponse.next();
   return addSecurityHeaders(response);
 }
