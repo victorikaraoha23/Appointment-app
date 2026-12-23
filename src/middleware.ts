@@ -4,6 +4,12 @@ import type { NextRequest } from "next/server";
 // In-memory rate limiter (10 requests per minute per IP for auth, 30 for others)
 const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
 
+function getClientIp(req: NextRequest): string {
+  const forwarded = req.headers.get("x-forwarded-for");
+  const realIp = req.headers.get("x-real-ip");
+  return forwarded?.split(",")[0].trim() || realIp || "unknown";
+}
+
 function rateLimit(
   ip: string,
   limit: number = 10,
@@ -41,7 +47,7 @@ function addSecurityHeaders(response: NextResponse): NextResponse {
 
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
-  const ip = req.ip ?? "unknown";
+  const ip = getClientIp(req);
 
   // Rate limit auth endpoints more strictly
   if (pathname.startsWith("/api/auth/")) {
